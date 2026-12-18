@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Tick – daily to-do tracker</title>
+  <meta name="description"
+    content="Plan daily and weekly tasks, track time, review productivity reports, and run a custom Pomodoro timer with a ringtone.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+  <style>
+    :root {
+      --bg: #CBEAFF;
+      --ink: #08284A;
+      --muted: #4D6D8F;
+      --card: rgba(255, 255, 255, .48);
+      --line: rgba(255, 255, 255, .72);
+      --g: #66B8FF;
+      --bgimg: radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--g) 28%, transparent), transparent 70%), radial-gradient(50% 45% at 92% 28%, color-mix(in srgb, var(--g) 18%, transparent), transparent 70%), radial-gradient(60% 55% at 40% 100%, color-mix(in srgb, var(--g) 14%, transparent), transparent 70%);
+      --gd: #176EB5;
+      --onG: #08284A;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #061426;
+        --ink: #E7F3FF;
+        --muted: #A2BDD7;
+        --card: rgba(13, 48, 82, .52);
+        --line: rgba(255, 255, 255, .14);
+        --g: #55AFFF;
+        --bgimg: radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--g) 17%, transparent), transparent 70%), radial-gradient(50% 45% at 92% 28%, color-mix(in srgb, var(--g) 13%, transparent), transparent 70%), radial-gradient(60% 55% at 40% 100%, color-mix(in srgb, var(--g) 17%, transparent), transparent 70%);
+        --gd: #66B8FF;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #061426;
+      --ink: #E7F3FF;
+      --muted: #A2BDD7;
+      --card: rgba(13, 48, 82, .52);
+      --line: rgba(255, 255, 255, .14);
+      --g: #55AFFF;
+      --bgimg: radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--g) 17%, transparent), transparent 70%), radial-gradient(50% 45% at 92% 28%, color-mix(in srgb, var(--g) 13%, transparent), transparent 70%), radial-gradient(60% 55% at 40% 100%, color-mix(in srgb, var(--g) 17%, transparent), transparent 70%);
+      --gd: #66B8FF;
+      color-scheme: dark
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: var(--bgimg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      line-height: 1.45
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px
+    }
+
+    .hero {
+      background: color-mix(in srgb, var(--card) 88%, var(--bg));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      color: var(--ink);
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px
+    }
+
+    .top {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -.03em
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .top-nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px
+    }
+
+    .top-nav a:hover {
+      background: rgba(0, 0, 0, .08)
+    }
+
+    .color-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .color-control input {
+      width: 40px;
+      height: 36px;
+      padding: 2px;
+      border: 1.5px solid color-mix(in srgb, var(--onG) 28%, transparent);
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer
+    }
+
+    .theme-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%)
+    }
+
+    .dn {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .dn h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      min-width: 170px;
+      text-align: center
+    }
+
+    .ib {
+      border: 0;
+      background: color-mix(in srgb, var(--g) 20%, transparent);
+      color: var(--ink);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700
+    }
+
+    .tb {
+      border: 0;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 38px;
+      font-weight: 600
+    }
+
+    .app-section {
+      margin-bottom: 30px;
+      scroll-margin-top: 20px
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.03em
+    }
+
+    .section-heading p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, .82fr) minmax(0, 2fr);
+      gap: 16px;
+      align-items: start
+    }
+
+    #wstats {
+      grid-template-columns: repeat(5, minmax(0, 1fr))
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+      gap: 16px;
+      align-items: start
+    }
+
+    .block {
+      background: var(--card);
+      box-shadow: 0 8px 24px rgba(8, 40, 74, .08);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden
+    }
+
+    .bh {
+      padding: 14px 18px;
+      background: color-mix(in srgb, var(--g) 5%, var(--card));
+      border-bottom: 1.5px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px
+    }
+
+    .bh h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.02em
+    }
+
+    .bh p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .bb {
+      padding: 16px 18px
+    }
+
+    .wn {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .wn span {
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 110px;
+      text-align: center
+    }
+
+    .wn .ib {
+      background: transparent;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+      width: 34px;
+      height: 34px
+    }
+
+    .dn .ib {
+      color: var(--ink)
+    }
+
+    .add {
+      display: flex;
+      gap: 8px
+    }
+
+    .add input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink)
+    }
+
+    .add button {
+      border: 0;
+      background: var(--g);
+      color: var(--onG);
+      font-weight: 800;
+      padding: 0 20px;
+      border-radius: 14px
+    }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .planner-day {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .12);
+      min-width: 0
+    }
+
+    .planner-day h3 {
+      margin: 0 0 2px;
+      font-size: 15px
+    }
+
+    .planner-day .date {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .plan-add {
+      display: flex;
+      gap: 6px
+    }
+
+    .plan-add input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      padding: 8px
+    }
+
+    .plan-add button {
+      border: 0;
+      border-radius: 10px;
+      background: var(--g);
+      color: var(--onG);
+      font-weight: 800;
+      padding: 0 10px
+    }
+
+    .plan-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px !important
+    }
+
+    .plan-task {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px
+    }
+
+    .plan-task.done .plan-text {
+      text-decoration: line-through;
+      color: var(--muted)
+    }
+
+    .plan-check {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      border: 1.5px solid var(--gd);
+      border-radius: 7px;
+      background: transparent;
+      padding: 0
+    }
+
+    .plan-task.done .plan-check {
+      background: var(--g);
+      color: var(--onG)
+    }
+
+    .plan-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 13px
+    }
+
+    .plan-delete {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .pomo-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px
+    }
+
+    .pomo-setting,
+    .pomo-stat {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .12)
+    }
+
+    .pomo-setting label,
+    .pomo-stat small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .pomo-setting input {
+      width: 100%;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center
+    }
+
+    .pomo-setting input:disabled {
+      opacity: .7
+    }
+
+    .pomo-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px
+    }
+
+    .pomo-stat b {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums
+    }
+
+    .pomo-display {
+      margin-top: 20px;
+      text-align: center
+    }
+
+    .pomo-label {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .pomo-time {
+      margin: 2px 0;
+      font-size: clamp(48px, 12vw, 72px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums
+    }
+
+    .pomo-meta {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .pomo-progress {
+      height: 8px;
+      margin-top: 20px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--line)
+    }
+
+    .pomo-progress i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--g);
+      transition: width .3s
+    }
+
+    .pomo-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px
+    }
+
+    .pomo-controls .sm {
+      padding: 8px 16px
+    }
+
+    .pomo-controls .go {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    .pomo-audio {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap
+    }
+
+    .ringtone-upload {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px
+    }
+
+    .ringtone-upload label {
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .ringtone-upload input {
+      width: 100%;
+      min-width: 0;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px
+    }
+
+    .ringtone-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .ringtone-option input {
+      accent-color: var(--g)
+    }
+
+    .ringtone-status {
+      min-height: 19px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px
+    }
+
+    .task-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--line);
+      border-radius: 14px
+    }
+
+    .task-sheet {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: collapse;
+      table-layout: auto
+    }
+
+    .task-sheet th {
+      background: color-mix(in srgb, var(--g) 16%, var(--card));
+      color: var(--ink);
+      font-size: 12px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap
+    }
+
+    .task-sheet th,
+    .task-sheet td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .task-sheet th:last-child,
+    .task-sheet td:last-child {
+      border-right: 0
+    }
+
+    .task-sheet tbody tr:last-child td {
+      border-bottom: 0
+    }
+
+    .task-row:hover {
+      background: color-mix(in srgb, var(--g) 7%, transparent)
+    }
+
+    .task-row.running {
+      background: color-mix(in srgb, var(--g) 12%, transparent)
+    }
+
+    .task-row td:first-child {
+      width: 54px;
+      text-align: center
+    }
+
+    .task-row td:nth-child(3) {
+      width: 130px;
+      white-space: nowrap
+    }
+
+    .task-row td:last-child {
+      width: 130px;
+      white-space: nowrap
+    }
+
+    .task-name {
+      min-width: 220px;
+      overflow-wrap: anywhere;
+      font-weight: 600
+    }
+
+    .task-row.done .task-name {
+      color: var(--muted);
+      font-weight: 400;
+      text-decoration: line-through
+    }
+
+    .task-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .task-empty {
+      padding: 26px 12px;
+      color: var(--muted);
+      text-align: center
+    }
+
+    .tick {
+      flex: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      border: 1.5px solid var(--gd);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--onG);
+      font-size: 17px
+    }
+
+    .task-row.done .tick {
+      background: var(--g);
+      border-color: var(--g)
+    }
+
+    .x {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      padding: 2px 6px
+    }
+
+    .empty {
+      padding: 22px 8px;
+      text-align: center;
+      color: var(--muted)
+    }
+
+    .comp {
+      display: flex;
+      align-items: center;
+      gap: 20px
+    }
+
+    .ring {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex: none
+    }
+
+    .ring svg {
+      transform: rotate(-90deg)
+    }
+
+    .ring b {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -.03em
+    }
+
+    .comp h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.15
+    }
+
+    .comp p {
+      margin: 6px 0 0;
+      color: var(--muted)
+    }
+
+    .tsum {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 14px
+    }
+
+    .tsum small,
+    .box small {
+      color: var(--muted);
+      display: block;
+      font-size: 13px
+    }
+
+    .tsum b {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.02em
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap
+    }
+
+    .task-row.done .time {
+      color: var(--gd);
+      font-weight: 600
+    }
+
+    .sm {
+      border: 1.5px solid var(--line);
+      background: transparent;
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .sm.go {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .box {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px
+    }
+
+    .box b {
+      font-size: 26px;
+      letter-spacing: -.02em;
+      font-weight: 800
+    }
+
+    .box span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 190px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 12px 10px
+    }
+
+    .bar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      height: 100%;
+      gap: 6px;
+      font-size: 13px
+    }
+
+    .bar i {
+      display: block;
+      width: 100%;
+      max-width: 50px;
+      background: var(--g);
+      border-radius: 8px 8px 3px 3px;
+      min-height: 4px
+    }
+
+    .bar i.z {
+      background: var(--line)
+    }
+
+    .bar em {
+      font-style: normal;
+      font-weight: 600
+    }
+
+    .wx {
+      overflow-x: auto;
+      margin-top: 16px
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 420px
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .act {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap
+    }
+
+    .act button {
+      border: 0;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px
+    }
+
+    .act span {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    pre {
+      white-space: pre-wrap;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: 13px/1.5 ui-monospace, monospace;
+      margin: 10px 0 0
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    @media (max-width:960px) {
+      .report-grid,
+      .tasks-grid {
+        grid-template-columns: 1fr
+      }
+
+      #wstats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))
+      }
+
+      .dn h1 {
+        min-width: 0;
+        flex: 1
+      }
+
+      .dn {
+        width: auto
+      }
+
+      .comp {
+        gap: 14px
+      }
+
+      .ring {
+        width: 112px;
+        height: 112px
+      }
+
+      .ring svg {
+        width: 112px;
+        height: 112px
+      }
+
+      .ring b {
+        font-size: 30px
+      }
+    }
+
+    @media (max-width:760px) {
+      .planner-grid {
+        grid-template-columns: 1fr
+      }
+
+      .top {
+        gap: 8px 14px
+      }
+
+      .color-control {
+        margin-left: 0
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      .bh {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      .dn {
+        width: 100%;
+        justify-content: space-between
+      }
+
+      .comp {
+        align-items: flex-start
+      }
+    }
+
+    @media print {
+
+      .top-nav,
+      .color-control,
+      .dn,
+      .add,
+      .pomo-controls,
+      .pomo-audio,
+      .ringtone-upload,
+      .act button,
+      .x,
+      .sm {
+        display: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">Tick</div>
+        <nav class="top-nav" aria-label="Main sections">
+          <a href="#tasks-section">Tasks</a>
+          <a href="#report-section">Report</a>
+        </nav>
+        <label class="color-control" for="accent-color">Interface color
+          <input id="accent-color" type="color" value="#66b8ff" aria-label="Choose interface color">
+        </label>
+        <span class="theme-status" id="theme-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="app-section" id="tasks-section" aria-labelledby="h-tasks">
+      <div class="section-heading">
+        <div>
+          <h2 id="h-tasks">Tasks</h2>
+          <p>Keep today’s list and your weekly plans together</p>
+        </div>
+      </div>
+      <div class="tasks-grid">
+        <section class="block" aria-labelledby="h-list">
+          <div class="bh">
+            <div>
+              <h2 id="h-list">Today’s tasks</h2>
+              <p>Track progress and time in one place</p>
+            </div>
+            <div class="dn">
+              <button class="ib" id="prev" aria-label="Previous day">‹</button>
+              <h1 id="dlabel"></h1>
+              <button class="ib" id="next" aria-label="Next day">›</button>
+              <button class="tb" id="tod">Today</button>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="add">
+              <input id="inp" type="text" maxlength="120" placeholder="e.g. Solve 2 LeetCode problems"
+                aria-label="New task">
+              <button id="addb">Add task</button>
+            </div>
+            <p class="hint">Press Enter to add quickly.</p>
+            <div id="task-time-summary"></div>
+            <div class="task-table-wrap">
+              <table class="task-sheet" aria-label="Tasks for the selected day">
+                <thead>
+                  <tr>
+                    <th scope="col">Done</th>
+                    <th scope="col">Task</th>
+                    <th scope="col">Time tracked</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="task-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-pomo">
+          <div class="bh">
+            <div>
+              <h2 id="h-pomo">Pomodoro</h2>
+              <p>Study, break, and long break timers run in an automatic cycle</p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="pomo-settings">
+              <div class="pomo-setting">
+                <label for="pomo-study-duration">Study time (HH:MM)</label>
+                <input id="pomo-study-duration" type="text" inputmode="text" maxlength="5" placeholder="00:25"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+              <div class="pomo-setting">
+                <label for="pomo-break-duration">Break time (HH:MM)</label>
+                <input id="pomo-break-duration" type="text" inputmode="text" maxlength="5" placeholder="00:05"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+              <div class="pomo-setting">
+                <label for="pomo-long-break-duration">Long break time (HH:MM)</label>
+                <input id="pomo-long-break-duration" type="text" inputmode="text" maxlength="5" placeholder="00:15"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+            </div>
+            <div class="pomo-display">
+              <p class="pomo-label" id="pomo-label">Study time · Ready to start</p>
+              <div class="pomo-time" id="pomo-time" role="timer" aria-label="00:00">00:00</div>
+              <p class="pomo-meta" id="pomo-cycle-hint">Long break after every 4 completed study sessions</p>
+            </div>
+            <div class="pomo-stats" aria-label="Today's study totals">
+              <div class="pomo-stat">
+                <small>Study sessions today</small>
+                <b id="pomo-sessions">0</b>
+              </div>
+              <div class="pomo-stat">
+                <small>Study time today</small>
+                <b id="pomo-study-total">0m</b>
+              </div>
+            </div>
+            <div class="pomo-progress" aria-hidden="true"><i id="pomo-progress"></i></div>
+            <div class="pomo-controls">
+              <button class="sm go" id="pomo-toggle">Start Study</button>
+              <button class="sm" id="pomo-reset">Reset</button>
+            </div>
+            <p class="hint" id="pomo-hint">Set each duration as HH:MM, for example 00:25. The next timer starts automatically.</p>
+            <p class="hint" id="pomo-error" role="alert" hidden></p>
+            <div class="pomo-audio">
+              <label class="ringtone-option"><input id="ringtone-enabled" type="checkbox"> Ringtone when a session ends</label>
+              <button class="sm" id="ringtone-test">Test sound</button>
+            </div>
+            <div class="ringtone-upload">
+              <label for="ringtone-file">Upload your ringtone</label>
+              <input id="ringtone-file" type="file" accept="audio/*" aria-describedby="ringtone-status">
+              <button class="sm" id="ringtone-remove" type="button" hidden>Remove ringtone</button>
+            </div>
+            <p class="ringtone-status" id="ringtone-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+      <section class="block" aria-labelledby="h-plan">
+        <div class="bh">
+          <div>
+            <h2 id="h-plan">Weekly tasks</h2>
+            <p>Plans appear in that date’s daily tasks automatically</p>
+          </div>
+          <div class="wn">
+            <button class="ib" id="wprev" aria-label="Previous week">‹</button>
+            <span id="wlabel"></span>
+            <button class="ib" id="wnext" aria-label="Next week">›</button>
+          </div>
+        </div>
+        <div class="bb">
+          <div class="planner-grid" id="planner"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="app-section" id="report-section" aria-labelledby="h-report">
+      <div class="section-heading">
+        <div>
+          <h2 id="h-report">Report</h2>
+          <p>Daily progress and your week at a glance</p>
+        </div>
+      </div>
+      <div class="report-grid">
+        <section class="block" aria-labelledby="h-comp">
+          <div class="bh">
+            <div>
+              <h2 id="h-comp">Daily report</h2>
+              <p>Progress for <span id="daily-report-date"></span></p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="comp">
+              <div class="ring"><svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="var(--line)" stroke-width="14" />
+                  <circle id="arc" cx="70" cy="70" r="60" fill="none" stroke="var(--g)" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="376.99" stroke-dashoffset="376.99"
+                    style="transition:stroke-dashoffset .5s" />
+                </svg><b id="pct">0%</b></div>
+              <div>
+                <h3 id="ch">No tasks yet</h3>
+                <p id="cp">Add a task to get started.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-week">
+          <div class="bh">
+            <div>
+              <h2 id="h-week">Weekly report</h2>
+              <p>Monday to Sunday summary · <span id="wreport-label"></span></p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="grid" id="wstats"></div>
+            <div class="bars" id="bars" role="img" aria-label="Completion percentage for each day of the week"></div>
+            <div class="wx">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Done</th>
+                    <th>Completion</th>
+                    <th>Time tracked</th>
+                  </tr>
+                </thead>
+                <tbody id="wbody"></tbody>
+              </table>
+            </div>
+            <div class="act"><button id="copy">Copy report</button><span id="cmsg"></span></div>
+            <pre id="rtxt" hidden></pre>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var KEY = 'tick-days-v1', days = {};
+      try { days = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { days = {} }
+      var PLAN_KEY = 'tick-week-plans-v1', plans = {};
+      try { plans = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {} } catch (e) { plans = {} }
+      var POMO_KEY = 'tick-pomodoro-v2', POMO_MAX = (99 * 60 + 59) * 60000;
+      var ACCENT_KEY = 'tick-accent-color-v1', RINGTONE_KEY = 'tick-ringtone-enabled-v1';
+      var RINGTONE_DB = 'tick-custom-ringtone-v1', RINGTONE_STORE = 'audio';
+      var POMO_DEFAULTS = { study: 25 * 60000, break: 5 * 60000, longBreak: 15 * 60000 };
+      var MODE_LABELS = { study: 'Study time', break: 'Break time', longBreak: 'Long break time' };
+      var accentColor = '#66b8ff', ringtoneEnabled = true, ringtoneUrl = null;
+      var ringtoneAudio = new Audio();
+      ringtoneAudio.preload = 'auto';
+      try {
+        var savedAccent = localStorage.getItem(ACCENT_KEY);
+        if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) accentColor = savedAccent;
+        ringtoneEnabled = localStorage.getItem(RINGTONE_KEY) !== 'false';
+      } catch (e) { }
+      var pomo = {
+        mode: 'study',
+        durationsMs: { study: POMO_DEFAULTS.study, break: POMO_DEFAULTS.break, longBreak: POMO_DEFAULTS.longBreak },
+        durationMs: POMO_DEFAULTS.study,
+        remainingMs: POMO_DEFAULTS.study,
+        endsAt: null,
+        sessionsByDay: {},
+        studySessionsByDay: {},
+        studyTimeMsByDay: {},
+        countedStudyMs: 0,
+        studiesSinceLongBreak: 0
+      };
+      try {
+        var savedPomo = JSON.parse(localStorage.getItem(POMO_KEY) || 'null');
+        if (savedPomo && typeof savedPomo === 'object') {
+          if (savedPomo.durationsMs && typeof savedPomo.durationsMs === 'object') {
+            ['study', 'break', 'longBreak'].forEach(function (mode) {
+              var duration = savedPomo.durationsMs[mode];
+              if (Number.isFinite(duration) && duration >= 60000 && duration <= POMO_MAX) pomo.durationsMs[mode] = duration;
+            });
+          } else if (Number.isFinite(savedPomo.durationMs) && savedPomo.durationMs >= 60000 && savedPomo.durationMs <= POMO_MAX) {
+            pomo.durationsMs.study = savedPomo.durationMs;
+          }
+          if (['study', 'break', 'longBreak'].indexOf(savedPomo.mode) !== -1) pomo.mode = savedPomo.mode;
+          pomo.durationMs = Number.isFinite(savedPomo.durationMs) && savedPomo.durationMs > 0
+            ? Math.min(POMO_MAX, savedPomo.durationMs)
+            : pomo.durationsMs[pomo.mode];
+          pomo.remainingMs = Number.isFinite(savedPomo.remainingMs) ? Math.max(0, Math.min(pomo.durationMs, savedPomo.remainingMs)) : pomo.durationMs;
+          pomo.endsAt = Number.isFinite(savedPomo.endsAt) ? savedPomo.endsAt : null;
+          if (!pomo.endsAt && pomo.remainingMs === 0) pomo.remainingMs = pomo.durationMs;
+          pomo.sessionsByDay = savedPomo.sessionsByDay && typeof savedPomo.sessionsByDay === 'object' ? savedPomo.sessionsByDay : {};
+          pomo.studySessionsByDay = savedPomo.studySessionsByDay && typeof savedPomo.studySessionsByDay === 'object'
+            ? savedPomo.studySessionsByDay
+            : Object.assign({}, pomo.sessionsByDay);
+          pomo.studyTimeMsByDay = savedPomo.studyTimeMsByDay && typeof savedPomo.studyTimeMsByDay === 'object' ? savedPomo.studyTimeMsByDay : {};
+          pomo.countedStudyMs = Number.isFinite(savedPomo.countedStudyMs)
+            ? Math.max(0, Math.min(pomo.durationMs, savedPomo.countedStudyMs))
+            : 0;
+          pomo.studiesSinceLongBreak = Number.isFinite(savedPomo.studiesSinceLongBreak)
+            ? Math.max(0, Math.min(4, Math.floor(savedPomo.studiesSinceLongBreak)))
+            : 0;
+        }
+      } catch (e) { }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(days)) } catch (e) { } }
+      function savePlans() { try { localStorage.setItem(PLAN_KEY, JSON.stringify(plans)) } catch (e) { } }
+      function savePomo() {
+        try {
+          localStorage.setItem(POMO_KEY, JSON.stringify(pomo));
+        } catch (e) {
+          $('pomo-error').textContent = 'Could not save Pomodoro settings or study totals in this browser.';
+          $('pomo-error').hidden = false;
+        }
+      }
+      function pad(n) { return String(n).padStart(2, '0') }
+      function parsePomoDuration(value) {
+        var match = /^(\d{2}):([0-5]\d)$/.exec(value.trim());
+        if (!match) return null;
+        var minutes = Number(match[1]) * 60 + Number(match[2]);
+        return minutes ? minutes * 60000 : null;
+      }
+      function formatPomoDuration(ms) { return pad(Math.floor(ms / 3600000)) + ':' + pad(Math.floor(ms % 3600000 / 60000)) }
+      function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) }
+      function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d }
+      function mondayOf(d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); x.setHours(0, 0, 0, 0); return x }
+      function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x }
+      var cur = today(), wbase = mondayOf(cur);
+      function tasksOf(k) { return days[k] || (days[k] = []) }
+      function ms(t) { return t.spent + (t.startedAt ? Date.now() - t.startedAt : 0) }
+      function fmt(m) { var s = Math.round(m / 1000); if (s <= 0) return '0s'; if (s < 60) return s + 's'; var mi = Math.floor(s / 60); if (mi < 60) return mi + 'm ' + pad(s % 60) + 's'; var h = Math.floor(mi / 60); return h + 'h ' + pad(mi % 60) + 'm' }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+      function $(id) { return document.getElementById(id) }
+      function applyAccentColor(color) {
+        var channels = [1, 3, 5].map(function (offset) {
+          var value = parseInt(color.slice(offset, offset + 2), 16) / 255;
+          return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
+        });
+        var luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+        document.documentElement.style.setProperty('--g', color);
+        document.documentElement.style.setProperty('--gd', color);
+        document.documentElement.style.setProperty('--onG', luminance > .42 ? '#08284A' : '#FFFFFF');
+      }
+      function openRingtoneDb() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            reject(new Error('Browser audio storage is not available.'));
+            return;
+          }
+          var request = window.indexedDB.open(RINGTONE_DB, 1);
+          request.onupgradeneeded = function () {
+            request.result.createObjectStore(RINGTONE_STORE);
+          };
+          request.onsuccess = function () { resolve(request.result) };
+          request.onerror = function () { reject(request.error || new Error('Could not open browser audio storage.')) };
+        });
+      }
+      function setRingtoneAudio(blob) {
+        if (ringtoneUrl) URL.revokeObjectURL(ringtoneUrl);
+        ringtoneUrl = URL.createObjectURL(blob);
+        ringtoneAudio.src = ringtoneUrl;
+      }
+      function loadRingtone() {
+        openRingtoneDb().then(function (db) {
+          var request = db.transaction(RINGTONE_STORE, 'readonly').objectStore(RINGTONE_STORE).get('custom');
+          request.onsuccess = function () {
+            var saved = request.result;
+            if (saved && saved.blob instanceof Blob) {
+              setRingtoneAudio(saved.blob);
+              $('ringtone-status').textContent = 'Custom ringtone ready: ' + saved.fileName;
+              $('ringtone-remove').hidden = false;
+            }
+            db.close();
+          };
+          request.onerror = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Could not load your saved ringtone from this browser.';
+          };
+        }).catch(function () {
+          $('ringtone-status').textContent = 'Browser audio storage is unavailable; an uploaded ringtone will work until this page closes.';
+        });
+      }
+      function playRingtone() {
+        if (!ringtoneEnabled) return;
+        if (!ringtoneAudio.src) {
+          $('ringtone-status').textContent = 'Upload a ringtone file to hear it when a timer ends.';
+          return;
+        }
+        try {
+          ringtoneAudio.currentTime = 0;
+          var playback = ringtoneAudio.play();
+          if (playback && playback.catch) playback.catch(function () {
+            $('ringtone-status').textContent = 'Could not play the ringtone. Try Test sound or choose a supported audio file.';
+          });
+          $('ringtone-status').textContent = 'Playing your ringtone.';
+        } catch (e) {
+          $('ringtone-status').textContent = 'Could not play the ringtone in this browser.';
+        }
+      }
+      var fDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+      var fShort = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+      var fWd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+      $('accent-color').value = accentColor;
+      applyAccentColor(accentColor);
+      $('ringtone-enabled').checked = ringtoneEnabled;
+      var pomoDurationInputs = {
+        study: $('pomo-study-duration'),
+        break: $('pomo-break-duration'),
+        longBreak: $('pomo-long-break-duration')
+      };
+      Object.keys(pomoDurationInputs).forEach(function (mode) {
+        pomoDurationInputs[mode].value = formatPomoDuration(pomo.durationsMs[mode]);
+      });
+      loadRingtone();
+
+      function renderCompletion() {
+        var l = tasksOf(keyOf(cur)), d = 0; l.forEach(function (t) { if (t.done) d++ });
+        var p = l.length ? Math.round(d / l.length * 100) : 0;
+        $('pct').textContent = p + '%';
+        $('arc').style.strokeDashoffset = 376.99 * (1 - p / 100);
+        if (!l.length) { $('ch').textContent = 'No tasks yet'; $('cp').textContent = 'Add a task to get started.' }
+        else if (d === l.length) { $('ch').textContent = 'All done. Nice work.'; $('cp').textContent = d + ' of ' + l.length + ' tasks completed.' }
+        else { $('ch').textContent = d + ' of ' + l.length + ' done'; $('cp').textContent = (l.length - d) + ' left to finish.' }
+      }
+
+      function renderList() {
+        var l = tasksOf(keyOf(cur)), h = '';
+        l.forEach(function (t) {
+          var m = ms(t), run = !!t.startedAt;
+          var label = t.done ? (m > 0 ? 'Took ' + fmt(m) : 'Done') : (m > 0 || run ? fmt(m) : 'Not started');
+          h += '<tr class="task-row' + (t.done ? ' done' : '') + (run ? ' running' : '') + '" data-id="' + t.id + '">'
+            + '<td><button class="tick" data-a="tick" aria-pressed="' + t.done + '" aria-label="' + (t.done ? 'Mark not done: ' : 'Mark done: ') + esc(t.text) + '">' + (t.done ? '✓' : '') + '</button></td>'
+            + '<td class="task-name">' + esc(t.text) + '</td><td class="time">' + label + '</td><td><span class="task-actions">'
+            + (t.done ? '' : '<button class="sm' + (run ? '' : ' go') + '" data-a="timer">' + (run ? 'Pause' : (t.spent > 0 ? 'Resume' : 'Start')) + '</button>')
+            + '<button class="x" data-a="del" aria-label="Delete task">×</button></span></td></tr>';
+        });
+        $('task-table-body').innerHTML = h || '<tr><td class="task-empty" colspan="4">Your list is empty. Add a task above to get started.</td></tr>';
+      }
+
+      function renderTime() {
+        var l = tasksOf(keyOf(cur)), tot = 0, dm = 0, dc = 0;
+        l.forEach(function (t) { var m = ms(t); tot += m; if (t.done && t.spent > 0) { dm += t.spent; dc++ } });
+        $('task-time-summary').innerHTML =
+          '<div class="tsum"><div><small>Total time</small><b>' + fmt(tot) + '</b></div><div><small>Average per finished task</small><b>' + (dc ? fmt(dm / dc) : '–') + '</b></div></div>';
+        renderList();
+      }
+
+      function pomoRemaining() {
+        return pomo.endsAt ? Math.max(0, pomo.endsAt - Date.now()) : pomo.remainingMs;
+      }
+
+      function formatStudyTotal(ms) {
+        var minutes = Math.floor(ms / 60000), hours = Math.floor(minutes / 60);
+        return hours ? hours + 'h ' + pad(minutes % 60) + 'm' : minutes + 'm';
+      }
+
+      function recordStudyTime() {
+        if (pomo.mode !== 'study') return;
+        var elapsed = Math.min(pomo.durationMs, Math.max(0, pomo.durationMs - pomoRemaining()));
+        var added = Math.max(0, elapsed - pomo.countedStudyMs);
+        if (!added) return;
+        var dayKey = keyOf(today());
+        pomo.studyTimeMsByDay[dayKey] = (Number(pomo.studyTimeMsByDay[dayKey]) || 0) + added;
+        pomo.countedStudyMs = elapsed;
+      }
+
+      function finishPomodoro() {
+        var dayKey = keyOf(today());
+        pomo.sessionsByDay[dayKey] = (Number(pomo.sessionsByDay[dayKey]) || 0) + 1;
+        if (pomo.mode === 'study') {
+          recordStudyTime();
+          pomo.studySessionsByDay[dayKey] = (Number(pomo.studySessionsByDay[dayKey]) || 0) + 1;
+          pomo.studiesSinceLongBreak++;
+          pomo.mode = pomo.studiesSinceLongBreak >= 4 ? 'longBreak' : 'break';
+        } else if (pomo.mode === 'longBreak') {
+          pomo.studiesSinceLongBreak = 0;
+          pomo.mode = 'study';
+        } else {
+          pomo.mode = 'study';
+        }
+        pomo.durationMs = pomo.durationsMs[pomo.mode];
+        pomo.remainingMs = pomo.durationMs;
+        pomo.countedStudyMs = 0;
+        pomo.endsAt = Date.now() + pomo.durationMs;
+        savePomo();
+        playRingtone();
+      }
+
+      function renderPomodoro() {
+        if (pomo.endsAt && pomo.endsAt <= Date.now()) finishPomodoro();
+        var remaining = pomoRemaining(), totalSeconds = Math.ceil(remaining / 1000);
+        var totalMinutes = Math.floor(totalSeconds / 60), seconds = totalSeconds % 60;
+        var hours = Math.floor(totalMinutes / 60), minutes = totalMinutes % 60;
+        var time = hours ? pad(hours) + ':' + pad(minutes) + ':' + pad(seconds) : pad(totalMinutes) + ':' + pad(seconds);
+        var label = MODE_LABELS[pomo.mode] + ' · ' + (pomo.endsAt ? 'Time remaining' : (pomo.remainingMs > 0 && pomo.remainingMs < pomo.durationMs ? 'Paused' : 'Ready to start'));
+        $('pomo-label').textContent = label;
+        $('pomo-time').textContent = time;
+        $('pomo-time').setAttribute('aria-label', time + (pomo.endsAt ? ' remaining' : ''));
+        var dayKey = keyOf(today());
+        $('pomo-sessions').textContent = Number(pomo.studySessionsByDay[dayKey]) || 0;
+        var studyTotal = Number(pomo.studyTimeMsByDay[dayKey]) || 0;
+        if (pomo.mode === 'study' && pomo.endsAt) {
+          studyTotal += Math.max(0, pomo.durationMs - pomoRemaining() - pomo.countedStudyMs);
+        }
+        $('pomo-study-total').textContent = formatStudyTotal(studyTotal);
+        $('pomo-progress').style.width = (pomo.durationMs ? Math.max(0, Math.min(100, Math.round((1 - remaining / pomo.durationMs) * 100))) : 0) + '%';
+        Object.keys(pomoDurationInputs).forEach(function (mode) {
+          pomoDurationInputs[mode].disabled = !!pomo.endsAt;
+        });
+        $('pomo-toggle').textContent = pomo.endsAt ? 'Pause' : (pomo.remainingMs < pomo.durationMs ? 'Resume ' + MODE_LABELS[pomo.mode] : 'Start ' + MODE_LABELS[pomo.mode].replace(' time', ''));
+      }
+
+      function dayStats(k) { var l = days[k] || [], d = 0, m = 0; l.forEach(function (t) { if (t.done) d++; m += ms(t) }); return { total: l.length, done: d, ms: m, pct: l.length ? Math.round(d / l.length * 100) : 0, list: l } }
+
+      function renderWeek() {
+        var rows = [], tt = 0, td = 0, tm = 0, best = null, longest = null, n = 0, sm = 0, end = addDays(wbase, 6);
+        for (var i = 0; i < 7; i++) {
+          var d = addDays(wbase, i), s = dayStats(keyOf(d)); rows.push({ d: d, s: s }); tt += s.total; td += s.done; tm += s.ms;
+          if (s.total && (!best || s.pct > best.s.pct)) best = rows[i];
+          s.list.forEach(function (t) { if (t.done && t.spent > 0) { n++; sm += t.spent; if (!longest || t.spent > longest.spent) longest = t } });
+        }
+        var wp = tt ? Math.round(td / tt * 100) : 0, avg = n ? fmt(sm / n) : '–';
+        $('wreport-label').textContent = fShort.format(wbase) + ' – ' + fShort.format(end);
+        $('wstats').innerHTML =
+          '<div class="box"><small>Completion</small><b>' + wp + '%</b><span>' + td + ' of ' + tt + ' tasks</span></div>'
+          + '<div class="box"><small>Time tracked</small><b>' + fmt(tm) + '</b><span>across the week</span></div>'
+          + '<div class="box"><small>Average per task</small><b>' + avg + '</b><span>finished, timed tasks</span></div>'
+          + '<div class="box"><small>Best day</small><b>' + (best ? fWd.format(best.d) : '–') + '</b><span>' + (best ? best.s.pct + '% complete' : 'No tasks yet') + '</span></div>'
+          + '<div class="box"><small>Longest task</small><b>' + (longest ? fmt(longest.spent) : '–') + '</b><span>' + (longest ? esc(longest.text) : 'No timed tasks yet') + '</span></div>';
+        var bh = '', tb = '';
+        rows.forEach(function (r) {
+          bh += '<div class="bar"><em>' + (r.s.total ? r.s.pct + '%' : '') + '</em><i class="' + (r.s.total ? '' : 'z') + '" style="height:' + (r.s.total ? Math.max(r.s.pct, 3) : 3) + '%"></i><span>' + fWd.format(r.d) + '</span></div>';
+          tb += '<tr><td>' + fWd.format(r.d) + ', ' + fShort.format(r.d) + '</td><td>' + r.s.done + '/' + r.s.total + '</td><td>' + (r.s.total ? r.s.pct + '%' : '–') + '</td><td>' + (r.s.ms ? fmt(r.s.ms) : '–') + '</td></tr>';
+        });
+        $('bars').innerHTML = bh; $('wbody').innerHTML = tb;
+        var txt = 'Weekly report: ' + fShort.format(wbase) + ' – ' + fShort.format(end) + '\nCompleted ' + td + ' of ' + tt + ' tasks (' + wp + '%)\nTime tracked: ' + fmt(tm) + ' · average per timed task: ' + avg + '\n';
+        rows.forEach(function (r) { txt += '\n' + fWd.format(r.d) + ' ' + fShort.format(r.d) + ': ' + r.s.done + '/' + r.s.total + (r.s.total ? ' (' + r.s.pct + '%)' : '') + ', ' + fmt(r.s.ms) });
+        $('rtxt').textContent = txt;
+      }
+
+      function planKey(d) { return 'plan-' + keyOf(d) }
+      function planItems(d) { var k = planKey(d); return plans[k] || (plans[k] = []) }
+
+      function syncPlansToDay(d) {
+        var items = plans[planKey(d)] || [], tasks = tasksOf(keyOf(d)), changed = false;
+        items.forEach(function (item) {
+          if (item.transferred) return;
+          tasks.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            text: item.text,
+            done: !!item.done,
+            spent: 0,
+            startedAt: null,
+            doneAt: item.done ? Date.now() : null,
+            sourcePlanId: item.id
+          });
+          item.transferred = true;
+          changed = true;
+        });
+        if (changed) {
+          save();
+          savePlans();
+        }
+      }
+
+      function renderPlanner() {
+        var h = '', end = addDays(wbase, 6);
+        for (var i = 0; i < 7; i++) {
+          var d = addDays(wbase, i), k = keyOf(d), items = planItems(d), ih = '';
+          items.forEach(function (item) {
+            ih += '<li class="plan-task' + (item.done ? ' done' : '') + '" data-id="' + esc(item.id) + '">'
+              + '<button class="plan-check" data-action="plan-toggle" aria-label="' + (item.done ? 'Mark not done' : 'Mark done') + '">' + (item.done ? '✓' : '') + '</button>'
+              + '<span class="plan-text">' + esc(item.text) + '</span>'
+              + '<button class="plan-delete" data-action="plan-delete" aria-label="Delete planned task">×</button>'
+              + '</li>';
+          });
+          h += '<article class="planner-day" data-date="' + k + '">'
+            + '<h3>' + fWd.format(d) + '</h3><span class="date">' + fShort.format(d) + '</span>'
+            + '<div class="plan-add"><input type="text" maxlength="120" placeholder="Add a plan" aria-label="Add plan for ' + fWd.format(d) + '"><button data-action="plan-add" aria-label="Add plan">+</button></div>'
+            + '<ul class="plan-list">' + (ih || '<li class="empty">No plans</li>') + '</ul>'
+            + '</article>';
+        }
+        $('planner').innerHTML = h;
+        var weekLabel = fShort.format(wbase) + ' – ' + fShort.format(end);
+        $('wlabel').textContent = weekLabel;
+        $('h-plan').nextElementSibling.textContent = 'Plan for ' + weekLabel;
+      }
+
+      function renderDay() {
+        syncPlansToDay(cur);
+        var isT = keyOf(cur) === keyOf(today());
+        $('dlabel').textContent = (isT ? 'Today · ' : '') + fDay.format(cur);
+        $('daily-report-date').textContent = fDay.format(cur);
+        renderCompletion(); renderTime(); renderPomodoro(); renderPlanner(); renderWeek();
+      }
+
+      $('prev').onclick = function () { cur = addDays(cur, -1); wbase = mondayOf(cur); renderDay() };
+      $('next').onclick = function () { cur = addDays(cur, 1); wbase = mondayOf(cur); renderDay() };
+      $('tod').onclick = function () { cur = today(); wbase = mondayOf(cur); renderDay() };
+      $('wprev').onclick = function () { wbase = addDays(wbase, -7); renderPlanner(); renderWeek() };
+      $('wnext').onclick = function () { wbase = addDays(wbase, 7); renderPlanner(); renderWeek() };
+
+      function addTask() {
+        var v = $('inp').value.trim(); if (!v) return;
+        tasksOf(keyOf(cur)).push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: v, done: false, spent: 0, startedAt: null, doneAt: null });
+        $('inp').value = ''; save(); renderDay(); $('inp').focus();
+      }
+      $('addb').onclick = addTask;
+      $('inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTask() });
+
+      function find(b) { var row = b.closest('[data-id]'); var id = row && row.getAttribute('data-id'); return tasksOf(keyOf(cur)).filter(function (x) { return x.id === id })[0] }
+      function stop(t) { if (t.startedAt) { t.spent += Date.now() - t.startedAt; t.startedAt = null } }
+      $('task-table-body').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-a]'); if (!b) return; var t = find(b); if (!t) return;
+        var action = b.getAttribute('data-a');
+        if (action === 'tick') {
+          if (t.done) { t.done = false; t.doneAt = null } else { stop(t); t.done = true; t.doneAt = Date.now() }
+          if (t.sourcePlanId) {
+            var plan = (plans[planKey(cur)] || []).filter(function (item) { return item.id === t.sourcePlanId })[0];
+            if (plan) {
+              plan.done = t.done;
+              savePlans();
+            }
+          }
+        } else if (action === 'del') {
+          var id = t.id; days[keyOf(cur)] = tasksOf(keyOf(cur)).filter(function (x) { return x.id !== id });
+        } else return;
+        save(); renderDay();
+      });
+      $('task-table-body').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-a="timer"]'); if (!b) return; var t = find(b); if (!t) return;
+        if (t.startedAt) stop(t); else { tasksOf(keyOf(cur)).forEach(stop); t.startedAt = Date.now() }
+        save(); renderDay();
+      });
+
+      function clearPomoError() {
+        $('pomo-error').hidden = true;
+        $('pomo-error').textContent = '';
+        Object.keys(pomoDurationInputs).forEach(function (mode) {
+          pomoDurationInputs[mode].removeAttribute('aria-invalid');
+        });
+      }
+      Object.keys(pomoDurationInputs).forEach(function (mode) {
+        var input = pomoDurationInputs[mode];
+        input.addEventListener('input', clearPomoError);
+        input.addEventListener('change', function () {
+          var durationMs = parsePomoDuration(input.value);
+          if (durationMs === null) {
+            $('pomo-error').textContent = 'Enter all three durations in HH:MM format, from 00:01 to 99:59.';
+            $('pomo-error').hidden = false;
+            input.setAttribute('aria-invalid', 'true');
+            return;
+          }
+          clearPomoError();
+          pomo.durationsMs[mode] = durationMs;
+          if (mode === pomo.mode && !pomo.endsAt) {
+            recordStudyTime();
+            pomo.durationMs = durationMs;
+            pomo.remainingMs = durationMs;
+            pomo.countedStudyMs = 0;
+          }
+          savePomo();
+          renderPomodoro();
+        });
+      });
+      $('pomo-toggle').onclick = function () {
+        if (pomo.endsAt && pomo.endsAt <= Date.now()) {
+          finishPomodoro();
+          renderPomodoro();
+          return;
+        }
+        if (pomo.endsAt) {
+          pomo.remainingMs = pomoRemaining();
+          pomo.endsAt = null;
+          recordStudyTime();
+        } else {
+          var invalidMode = Object.keys(pomoDurationInputs).filter(function (mode) {
+            return parsePomoDuration(pomoDurationInputs[mode].value) === null;
+          })[0];
+          if (invalidMode) {
+            $('pomo-error').textContent = 'Enter all three durations in HH:MM format, from 00:01 to 99:59.';
+            $('pomo-error').hidden = false;
+            pomoDurationInputs[invalidMode].setAttribute('aria-invalid', 'true');
+            pomoDurationInputs[invalidMode].focus();
+            return;
+          }
+          clearPomoError();
+          Object.keys(pomoDurationInputs).forEach(function (mode) {
+            pomo.durationsMs[mode] = parsePomoDuration(pomoDurationInputs[mode].value);
+          });
+          pomo.durationMs = pomo.durationsMs[pomo.mode];
+          if (pomo.remainingMs <= 0 || pomo.remainingMs > pomo.durationMs) {
+            pomo.remainingMs = pomo.durationMs;
+            pomo.countedStudyMs = 0;
+          }
+          pomo.endsAt = Date.now() + pomo.remainingMs;
+        }
+        savePomo(); renderPomodoro();
+      };
+      $('pomo-reset').onclick = function () {
+        if (pomo.endsAt && pomo.endsAt <= Date.now()) {
+          finishPomodoro();
+          renderPomodoro();
+          return;
+        }
+        var invalidMode = Object.keys(pomoDurationInputs).filter(function (mode) {
+          return parsePomoDuration(pomoDurationInputs[mode].value) === null;
+        })[0];
+        if (invalidMode) {
+          $('pomo-error').textContent = 'Enter all three durations in HH:MM format, from 00:01 to 99:59.';
+          $('pomo-error').hidden = false;
+          pomoDurationInputs[invalidMode].setAttribute('aria-invalid', 'true');
+          pomoDurationInputs[invalidMode].focus();
+          return;
+        }
+        clearPomoError();
+        Object.keys(pomoDurationInputs).forEach(function (mode) {
+          pomo.durationsMs[mode] = parsePomoDuration(pomoDurationInputs[mode].value);
+        });
+        if (pomo.endsAt) pomo.remainingMs = pomoRemaining();
+        pomo.endsAt = null;
+        recordStudyTime();
+        pomo.durationMs = pomo.durationsMs[pomo.mode];
+        pomo.remainingMs = pomo.durationMs;
+        pomo.countedStudyMs = 0;
+        savePomo(); renderPomodoro();
+      };
+
+      $('accent-color').addEventListener('input', function () {
+        accentColor = $('accent-color').value;
+        applyAccentColor(accentColor);
+      });
+      $('accent-color').addEventListener('change', function () {
+        try {
+          localStorage.setItem(ACCENT_KEY, accentColor);
+          $('theme-status').textContent = 'Interface color saved.';
+        } catch (e) {
+          $('theme-status').textContent = 'Could not save the interface color; it will reset when this page closes.';
+        }
+      });
+      $('ringtone-enabled').addEventListener('change', function () {
+        ringtoneEnabled = $('ringtone-enabled').checked;
+        try {
+          localStorage.setItem(RINGTONE_KEY, ringtoneEnabled ? 'true' : 'false');
+          $('ringtone-status').textContent = ringtoneEnabled ? 'Ringtone enabled.' : 'Ringtone muted.';
+        } catch (e) {
+          $('ringtone-status').textContent = 'Could not save the ringtone setting; it will reset when this page closes.';
+        }
+      });
+      $('ringtone-file').addEventListener('change', function () {
+        var file = $('ringtone-file').files && $('ringtone-file').files[0];
+        if (!file) return;
+        if (!file.type || file.type.indexOf('audio/') !== 0) {
+          $('ringtone-status').textContent = 'Choose a supported audio file.';
+          $('ringtone-file').value = '';
+          return;
+        }
+        setRingtoneAudio(file);
+        $('ringtone-remove').hidden = false;
+        openRingtoneDb().then(function (db) {
+          var transaction = db.transaction(RINGTONE_STORE, 'readwrite');
+          transaction.objectStore(RINGTONE_STORE).put({ blob: file, fileName: file.name }, 'custom');
+          transaction.oncomplete = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Custom ringtone saved: ' + file.name;
+          };
+          transaction.onerror = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Ringtone loaded for this page, but could not be saved in the browser.';
+          };
+          transaction.onabort = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Ringtone loaded for this page, but browser storage could not save it.';
+          };
+        }).catch(function () {
+          $('ringtone-status').textContent = 'Ringtone loaded for this page only; browser audio storage is unavailable.';
+        });
+      });
+      $('ringtone-remove').onclick = function () {
+        ringtoneAudio.pause();
+        ringtoneAudio.removeAttribute('src');
+        ringtoneAudio.load();
+        if (ringtoneUrl) URL.revokeObjectURL(ringtoneUrl);
+        ringtoneUrl = null;
+        $('ringtone-remove').hidden = true;
+        $('ringtone-file').value = '';
+        openRingtoneDb().then(function (db) {
+          var transaction = db.transaction(RINGTONE_STORE, 'readwrite');
+          transaction.objectStore(RINGTONE_STORE).delete('custom');
+          transaction.oncomplete = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Custom ringtone removed.';
+          };
+          transaction.onerror = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Ringtone removed for this page, but could not be removed from browser storage.';
+          };
+          transaction.onabort = function () {
+            db.close();
+            $('ringtone-status').textContent = 'Ringtone removed for this page, but browser storage could not remove it.';
+          };
+        }).catch(function () {
+          $('ringtone-status').textContent = 'Ringtone removed for this page only; browser audio storage is unavailable.';
+        });
+      };
+      $('ringtone-test').onclick = function () {
+        if (!ringtoneEnabled) {
+          $('ringtone-status').textContent = 'Turn on the ringtone to test it.';
+          return;
+        }
+        playRingtone();
+      };
+
+      $('planner').addEventListener('click', function (e) {
+        var action = e.target.closest('[data-action]');
+        if (!action) return;
+        var day = e.target.closest('.planner-day');
+        if (!day) return;
+        var d = new Date(day.getAttribute('data-date') + 'T00:00:00');
+        var items = planItems(d);
+
+        if (action.getAttribute('data-action') === 'plan-add') {
+          var input = day.querySelector('.plan-add input'), v = input.value.trim();
+          if (!v) return;
+          items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: v, done: false });
+          savePlans();
+          if (keyOf(cur) === keyOf(d)) renderDay();
+          else renderPlanner();
+          return;
+        }
+
+        var li = e.target.closest('.plan-task');
+        if (!li) return;
+        var itemId = li.getAttribute('data-id');
+        var item = items.filter(function (x) { return x.id === itemId })[0];
+        if (!item) return;
+        if (action.getAttribute('data-action') === 'plan-toggle') item.done = !item.done;
+        else plans[planKey(d)] = items.filter(function (x) { return x.id !== itemId });
+        savePlans(); renderPlanner();
+      });
+
+      $('planner').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var day = e.target.closest('.planner-day');
+          var add = day && day.querySelector('[data-action="plan-add"]');
+          if (add) { e.preventDefault(); add.click() }
+        }
+      });
+
+      $('copy').onclick = function () {
+        function fb() { $('rtxt').hidden = false; $('cmsg').textContent = 'Select the text below to copy it.' }
+        try { navigator.clipboard.writeText($('rtxt').textContent).then(function () { $('cmsg').textContent = 'Report copied.' }, fb) } catch (e) { fb() }
+      };
+
+      setInterval(function () {
+        renderPomodoro();
+        if (tasksOf(keyOf(cur)).some(function (t) { return t.startedAt })) { renderTime(); renderWeek() }
+      }, 1000);
+
+      renderDay();
+    })();
+  </script>
+</body>
+
+</html>
