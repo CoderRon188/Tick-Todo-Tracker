@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <title>Tick – daily to-do tracker</title>
   <meta name="description"
-    content="Plan daily and weekly tasks, track time, review productivity reports, and run a custom Pomodoro timer with a ringtone.">
+    content="Plan tasks across custom date ranges, carry missed tasks forward, track time, review productivity reports, and run a custom Pomodoro timer.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet"
@@ -79,7 +79,9 @@
     }
 
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
       outline: 3px solid var(--ink);
       outline-offset: 2px
     }
@@ -239,6 +241,13 @@
       align-items: start
     }
 
+    .tasks-column {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      min-width: 0
+    }
+
     .block {
       background: var(--card);
       box-shadow: 0 8px 24px rgba(8, 40, 74, .08);
@@ -322,6 +331,78 @@
       font-weight: 800;
       padding: 0 20px;
       border-radius: 14px
+    }
+
+    .ai-plan-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(110px, .25fr) auto;
+      align-items: end;
+      gap: 10px
+    }
+
+    .ai-plan-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0
+    }
+
+    .ai-plan-field label,
+    .ai-plan-paste-label {
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .ai-plan-field input,
+    .ai-plan-field select,
+    .ai-plan-paste {
+      width: 100%;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      padding: 10px
+    }
+
+    .ai-plan-paste {
+      display: block;
+      margin-top: 6px;
+      resize: vertical
+    }
+
+    .ai-plan-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .ai-plan-actions .tb {
+      min-height: 38px
+    }
+
+    .ai-plan-status {
+      min-height: 20px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .ai-plan-steps {
+      margin: 10px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .ai-plan-steps li + li {
+      margin-top: 4px
+    }
+
+    .ai-prompt-fallback {
+      margin-top: 10px
     }
 
     .planner-grid {
@@ -926,6 +1007,12 @@
       display: none !important
     }
 
+    #ai-prompt {
+      min-height: 150px;
+      margin-top: 10px;
+      font-size: 12px
+    }
+
     @media (max-width:960px) {
       .report-grid,
       .tasks-grid {
@@ -969,6 +1056,10 @@
         grid-template-columns: 1fr
       }
 
+      .ai-plan-fields {
+        grid-template-columns: 1fr
+      }
+
       .top {
         gap: 8px 14px
       }
@@ -1006,6 +1097,8 @@
       .pomo-controls,
       .pomo-audio,
       .ringtone-upload,
+      .ai-plan-fields button,
+      .ai-plan-actions,
       .act button,
       .x,
       .sm {
@@ -1037,47 +1130,102 @@
       <div class="section-heading">
         <div>
           <h2 id="h-tasks">Tasks</h2>
-          <p>Keep today’s list and your weekly plans together</p>
+          <p>Keep your daily tasks and custom-length plans together</p>
         </div>
       </div>
+      <section class="block app-section" aria-labelledby="h-ai-plan">
+        <div class="bh">
+          <div>
+            <h2 id="h-ai-plan">Plan with AI</h2>
+            <p>This app prepares a prompt; use ChatGPT or another AI to create your plan.</p>
+          </div>
+        </div>
+        <div class="bb">
+          <div class="ai-plan-fields">
+            <div class="ai-plan-field">
+              <label for="ai-goal">What do you want to get done?</label>
+              <input id="ai-goal" type="text" maxlength="300" placeholder="e.g. Prepare for exams while staying active">
+            </div>
+            <div class="ai-plan-field">
+              <label for="ai-days">Number of days</label>
+              <input id="ai-days" type="number" min="1" max="365" step="1" value="7"
+                aria-describedby="ai-days-hint">
+            </div>
+            <button class="tb" id="ai-copy-prompt" type="button">Copy AI prompt</button>
+          </div>
+          <p class="hint" id="ai-days-hint">Choose 1–365 days. Your plan starts today.</p>
+          <ol class="ai-plan-steps">
+            <li>Enter your goal and how many days to plan, then click <b>Copy AI prompt</b>.</li>
+            <li>Paste the copied prompt into ChatGPT or another AI and send it.</li>
+            <li>Copy the AI’s full reply and paste it below. Keep the <code>YYYY-MM-DD | task</code> format, one task per line.</li>
+            <li>Click <b>Add tasks to plan</b>. Browse the weeks below; unfinished tasks move to the next day automatically.</li>
+          </ol>
+          <label class="ai-plan-paste-label" for="ai-tasks">Paste the AI’s full reply here</label>
+          <textarea class="ai-plan-paste" id="ai-tasks" rows="7" maxlength="100000"
+            placeholder="YYYY-MM-DD | Task (one task per line)"></textarea>
+          <textarea class="ai-plan-paste ai-prompt-fallback" id="ai-prompt" rows="5" readonly hidden
+            aria-label="AI prompt to copy manually"></textarea>
+          <div class="ai-plan-actions">
+            <button class="tb" id="ai-import" type="button">Add tasks to plan</button>
+            <p class="ai-plan-status" id="ai-plan-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
       <div class="tasks-grid">
-        <section class="block" aria-labelledby="h-list">
-          <div class="bh">
-            <div>
-              <h2 id="h-list">Today’s tasks</h2>
-              <p>Track progress and time in one place</p>
+        <div class="tasks-column">
+          <section class="block" aria-labelledby="h-list">
+            <div class="bh">
+              <div>
+                <h2 id="h-list">Today’s tasks</h2>
+                <p>Track progress and time in one place</p>
+              </div>
+              <div class="dn">
+                <button class="ib" id="prev" aria-label="Previous day">‹</button>
+                <h1 id="dlabel"></h1>
+                <button class="ib" id="next" aria-label="Next day">›</button>
+                <button class="tb" id="tod">Today</button>
+              </div>
             </div>
-            <div class="dn">
-              <button class="ib" id="prev" aria-label="Previous day">‹</button>
-              <h1 id="dlabel"></h1>
-              <button class="ib" id="next" aria-label="Next day">›</button>
-              <button class="tb" id="tod">Today</button>
+            <div class="bb">
+              <div class="add">
+                <input id="inp" type="text" maxlength="120" placeholder="e.g. Solve 2 LeetCode problems"
+                  aria-label="New task">
+                <button id="addb">Add task</button>
+              </div>
+              <p class="hint">Press Enter to add quickly.</p>
+              <div id="task-time-summary"></div>
+              <div class="task-table-wrap">
+                <table class="task-sheet" aria-label="Tasks for the selected day">
+                  <thead>
+                    <tr>
+                      <th scope="col">Done</th>
+                      <th scope="col">Task</th>
+                      <th scope="col">Time tracked</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="task-table-body"></tbody>
+                </table>
+              </div>
             </div>
-          </div>
-          <div class="bb">
-            <div class="add">
-              <input id="inp" type="text" maxlength="120" placeholder="e.g. Solve 2 LeetCode problems"
-                aria-label="New task">
-              <button id="addb">Add task</button>
+          </section>
+          <section class="block" aria-labelledby="h-plan">
+            <div class="bh">
+              <div>
+                <h2 id="h-plan">Planned tasks</h2>
+                <p>Browse by week. Missed tasks move forward automatically.</p>
+              </div>
+              <div class="wn">
+                <button class="ib" id="wprev" aria-label="Previous week">‹</button>
+                <span id="wlabel"></span>
+                <button class="ib" id="wnext" aria-label="Next week">›</button>
+              </div>
             </div>
-            <p class="hint">Press Enter to add quickly.</p>
-            <div id="task-time-summary"></div>
-            <div class="task-table-wrap">
-              <table class="task-sheet" aria-label="Tasks for the selected day">
-                <thead>
-                  <tr>
-                    <th scope="col">Done</th>
-                    <th scope="col">Task</th>
-                    <th scope="col">Time tracked</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="task-table-body"></tbody>
-              </table>
+            <div class="bb">
+              <div class="planner-grid" id="planner"></div>
             </div>
-          </div>
-        </section>
-
+          </section>
+        </div>
         <section class="block" aria-labelledby="h-pomo">
           <div class="bh">
             <div>
@@ -1138,22 +1286,6 @@
           </div>
         </section>
       </div>
-      <section class="block" aria-labelledby="h-plan">
-        <div class="bh">
-          <div>
-            <h2 id="h-plan">Weekly tasks</h2>
-            <p>Plans appear in that date’s daily tasks automatically</p>
-          </div>
-          <div class="wn">
-            <button class="ib" id="wprev" aria-label="Previous week">‹</button>
-            <span id="wlabel"></span>
-            <button class="ib" id="wnext" aria-label="Next week">›</button>
-          </div>
-        </div>
-        <div class="bb">
-          <div class="planner-grid" id="planner"></div>
-        </div>
-      </section>
     </section>
 
     <section class="app-section" id="report-section" aria-labelledby="h-report">
@@ -1302,6 +1434,10 @@
       function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d }
       function mondayOf(d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); x.setHours(0, 0, 0, 0); return x }
       function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x }
+      function parseKey(s) {
+        var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return d.getFullYear() === +p[0] && d.getMonth() === +p[1] - 1 && d.getDate() === +p[2] ? d : null;
+      }
       var cur = today(), wbase = mondayOf(cur);
       function tasksOf(k) { return days[k] || (days[k] = []) }
       function ms(t) { return t.spent + (t.startedAt ? Date.now() - t.startedAt : 0) }
@@ -1518,6 +1654,51 @@
       function planKey(d) { return 'plan-' + keyOf(d) }
       function planItems(d) { var k = planKey(d); return plans[k] || (plans[k] = []) }
 
+      function carryOverMissedTasks() {
+        var currentKey = keyOf(today()), earliestKey = currentKey;
+        Object.keys(days).concat(Object.keys(plans)).forEach(function (storedKey) {
+          var dateKey = storedKey.indexOf('plan-') === 0 ? storedKey.slice(5) : storedKey;
+          if (parseKey(dateKey) && dateKey < earliestKey) earliestKey = dateKey;
+        });
+        if (earliestKey >= currentKey) return;
+
+        var plansChanged = false, daysChanged = false;
+        for (var d = parseKey(earliestKey); keyOf(d) < currentKey; d = addDays(d, 1)) {
+          var dayKey = keyOf(d), nextDate = addDays(d, 1), nextKey = keyOf(nextDate);
+          (plans[planKey(d)] || []).forEach(function (item) {
+            if (item.done || item.carriedTo) return;
+            item.carriedTo = nextKey;
+            planItems(nextDate).push({
+              id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              text: item.text,
+              done: false,
+              carriedFrom: item.id
+            });
+            plansChanged = true;
+          });
+          (days[dayKey] || []).forEach(function (task) {
+            if (task.done || task.sourcePlanId || task.carriedTo) return;
+            if (task.startedAt) {
+              task.spent += Date.now() - task.startedAt;
+              task.startedAt = null;
+            }
+            task.carriedTo = nextKey;
+            tasksOf(nextKey).push({
+              id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              text: task.text,
+              done: false,
+              spent: 0,
+              startedAt: null,
+              doneAt: null,
+              carriedFrom: task.id
+            });
+            daysChanged = true;
+          });
+        }
+        if (plansChanged) savePlans();
+        if (daysChanged) save();
+      }
+
       function syncPlansToDay(d) {
         var items = plans[planKey(d)] || [], tasks = tasksOf(keyOf(d)), changed = false;
         items.forEach(function (item) {
@@ -1564,6 +1745,7 @@
       }
 
       function renderDay() {
+        carryOverMissedTasks();
         syncPlansToDay(cur);
         var isT = keyOf(cur) === keyOf(today());
         $('dlabel').textContent = (isT ? 'Today · ' : '') + fDay.format(cur);
@@ -1584,6 +1766,108 @@
       }
       $('addb').onclick = addTask;
       $('inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTask() });
+
+      function buildAiPrompt() {
+        var goal = $('ai-goal').value.trim();
+        if (!goal) {
+          $('ai-plan-status').textContent = 'Describe what you want to get done first.';
+          $('ai-goal').focus();
+          return '';
+        }
+        var numberOfDays = Number($('ai-days').value);
+        if (!Number.isInteger(numberOfDays) || numberOfDays < 1 || numberOfDays > 365) {
+          $('ai-plan-status').textContent = 'Choose a plan length from 1 to 365 days.';
+          $('ai-days').focus();
+          return '';
+        }
+        var start = today(), dates = [];
+        for (var i = 0; i < numberOfDays; i++) {
+          var date = addDays(start, i);
+          dates.push(keyOf(date) + ' (' + fWd.format(date) + ')');
+        }
+        return 'Create a realistic, manageable ' + numberOfDays + '-day task plan for this goal: "' + goal + '".\n'
+          + 'Start on ' + keyOf(start) + '. Plan only these dates:\n' + dates.join('\n') + '\n\n'
+          + 'Give 1 to 3 clear, actionable tasks per date, under 80 characters each. Spread the work sensibly and include lighter days when useful. '
+          + 'Use the same language as the goal. Reply with ONLY lines in this exact format, no headings or markdown:\n'
+          + 'YYYY-MM-DD | task';
+      }
+
+      function showAiPromptFallback(prompt) {
+        $('ai-prompt').value = prompt;
+        $('ai-prompt').hidden = false;
+        $('ai-prompt').focus();
+        $('ai-prompt').select();
+        $('ai-plan-status').textContent = 'Clipboard unavailable. Copy the selected prompt, then paste it into your AI.';
+      }
+
+      $('ai-copy-prompt').onclick = function () {
+        var prompt = buildAiPrompt();
+        if (!prompt) return;
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          showAiPromptFallback(prompt);
+          return;
+        }
+        try {
+          navigator.clipboard.writeText(prompt).then(function () {
+            $('ai-prompt').hidden = true;
+            $('ai-plan-status').textContent = 'Prompt copied. Paste it into any AI, then paste its task list here.';
+          }, function () { showAiPromptFallback(prompt) });
+        } catch (e) {
+          showAiPromptFallback(prompt);
+        }
+      };
+
+      $('ai-import').onclick = function () {
+        var numberOfDays = Number($('ai-days').value);
+        if (!Number.isInteger(numberOfDays) || numberOfDays < 1 || numberOfDays > 365) {
+          $('ai-plan-status').textContent = 'Choose a plan length from 1 to 365 days.';
+          $('ai-days').focus();
+          return;
+        }
+        var start = today(), end = addDays(start, numberOfDays - 1), added = 0, skipped = 0, seen = {};
+        var tasks = $('ai-tasks').value.split(/\r?\n/).map(function (line) {
+          return line.trim().replace(/^(?:[-*]\s+|\d+[.)]\s*|\[[ xX]\]\s*|☐\s*)+/, '').trim();
+        }).filter(Boolean);
+        if (!tasks.length) {
+          $('ai-plan-status').textContent = 'Paste at least one task, with one task per line.';
+          $('ai-tasks').focus();
+          return;
+        }
+        tasks.forEach(function (text, index) {
+          var datedTask = /^(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/.exec(text);
+          var date = datedTask ? parseKey(datedTask[1]) : addDays(start, index % numberOfDays);
+          var taskText = datedTask ? datedTask[2].trim() : text;
+          if (!date || date < start || date > end || !taskText) {
+            skipped++;
+            return;
+          }
+          var dateKey = keyOf(date), low = taskText.toLowerCase();
+          var duplicate = (plans[planKey(date)] || []).some(function (item) {
+            return item.text.toLowerCase() === low;
+          }) || (seen[dateKey] || []).indexOf(low) !== -1;
+          if (duplicate) {
+            skipped++;
+            return;
+          }
+          if (!seen[dateKey]) seen[dateKey] = [];
+          seen[dateKey].push(low);
+          planItems(date).push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            text: taskText,
+            done: false
+          });
+          added++;
+        });
+        savePlans();
+        $('ai-tasks').value = '';
+        wbase = mondayOf(start);
+        renderDay();
+        $('ai-plan-status').textContent = added + (added === 1 ? ' task added' : ' tasks added')
+          + (skipped ? '; ' + skipped + ' duplicate, invalid, or out-of-range lines skipped.' : '.')
+          + (tasks.some(function (text) { return !/^\d{4}-\d{2}-\d{2}\s*\|/.test(text) }) && added
+            ? ' Unlabeled tasks were spread across the selected dates.'
+            : '');
+      };
 
       function find(b) { var row = b.closest('[data-id]'); var id = row && row.getAttribute('data-id'); return tasksOf(keyOf(cur)).filter(function (x) { return x.id === id })[0] }
       function stop(t) { if (t.startedAt) { t.spent += Date.now() - t.startedAt; t.startedAt = null } }
@@ -1829,8 +2113,21 @@
         try { navigator.clipboard.writeText($('rtxt').textContent).then(function () { $('cmsg').textContent = 'Report copied.' }, fb) } catch (e) { fb() }
       };
 
+      var lastDayKey = keyOf(today());
       setInterval(function () {
         renderPomodoro();
+        var currentDayKey = keyOf(today());
+        if (currentDayKey !== lastDayKey) {
+          var wasViewingToday = keyOf(cur) === lastDayKey;
+          lastDayKey = currentDayKey;
+          carryOverMissedTasks();
+          if (wasViewingToday) {
+            cur = today();
+            wbase = mondayOf(cur);
+            renderDay();
+            return;
+          }
+        }
         if (tasksOf(keyOf(cur)).some(function (t) { return t.startedAt })) { renderTime(); renderWeek() }
       }, 1000);
 
