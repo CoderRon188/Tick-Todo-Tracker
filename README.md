@@ -2,7 +2,7 @@
 
 Tick is a productivity web app that combines a daily task list, a weekly planner, time tracking, progress reports and a Pomodoro timer in one page. It is built with plain HTML, CSS and JavaScript in a single file, with no frameworks, no build step and no backend.
 
-**Live demo:** https://rongon-todo-tracker.netlify.app
+**Live demo:** https://ron-tick-todo.netlify.app
 
 ## Features
 
