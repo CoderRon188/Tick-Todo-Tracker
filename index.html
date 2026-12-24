@@ -333,78 +333,6 @@
       border-radius: 14px
     }
 
-    .ai-plan-fields {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(110px, .25fr) auto;
-      align-items: end;
-      gap: 10px
-    }
-
-    .ai-plan-field {
-      display: grid;
-      gap: 6px;
-      min-width: 0
-    }
-
-    .ai-plan-field label,
-    .ai-plan-paste-label {
-      font-size: 14px;
-      font-weight: 600
-    }
-
-    .ai-plan-field input,
-    .ai-plan-field select,
-    .ai-plan-paste {
-      width: 100%;
-      min-width: 0;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--ink);
-      font: inherit;
-      padding: 10px
-    }
-
-    .ai-plan-paste {
-      display: block;
-      margin-top: 6px;
-      resize: vertical
-    }
-
-    .ai-plan-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 10px
-    }
-
-    .ai-plan-actions .tb {
-      min-height: 38px
-    }
-
-    .ai-plan-status {
-      min-height: 20px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px
-    }
-
-    .ai-plan-steps {
-      margin: 10px 0 0;
-      padding-left: 22px;
-      color: var(--muted);
-      font-size: 13px
-    }
-
-    .ai-plan-steps li + li {
-      margin-top: 4px
-    }
-
-    .ai-prompt-fallback {
-      margin-top: 10px
-    }
-
     .planner-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1007,12 +935,6 @@
       display: none !important
     }
 
-    #ai-prompt {
-      min-height: 150px;
-      margin-top: 10px;
-      font-size: 12px
-    }
-
     @media (max-width:960px) {
       .report-grid,
       .tasks-grid {
@@ -1056,10 +978,6 @@
         grid-template-columns: 1fr
       }
 
-      .ai-plan-fields {
-        grid-template-columns: 1fr
-      }
-
       .top {
         gap: 8px 14px
       }
@@ -1097,12 +1015,118 @@
       .pomo-controls,
       .pomo-audio,
       .ringtone-upload,
-      .ai-plan-fields button,
-      .ai-plan-actions,
       .act button,
       .x,
       .sm {
         display: none !important
+      }
+    }
+      .ai-plan-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(110px, .25fr);
+      align-items: end;
+      gap: 10px
+    }
+
+    .ai-plan-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0
+    }
+
+    .ai-plan-field label,
+    .ai-plan-paste-label {
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .ai-plan-field input,
+    .ai-plan-field select,
+    .ai-plan-paste {
+      width: 100%;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      padding: 10px
+    }
+
+    .ai-plan-paste {
+      display: block;
+      margin-top: 6px;
+      resize: vertical
+    }
+
+    .ai-plan-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .ai-plan-actions .tb {
+      min-height: 38px
+    }
+
+    .ai-plan-status {
+      min-height: 20px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .ai-plan-guide {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none
+    }
+
+    .ai-plan-guide li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px;
+      min-height: 58px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35
+    }
+
+    .ai-plan-guide .step-number {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 800
+    }
+
+    .ai-plan-guide strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-size: 14px
+    }
+
+    @media (max-width:760px) {
+      .ai-plan-fields {
+        grid-template-columns: 1fr
+      }
+
+      .ai-plan-guide {
+        grid-template-columns: 1fr
       }
     }
   </style>
@@ -1133,14 +1157,28 @@
           <p>Keep your daily tasks and custom-length plans together</p>
         </div>
       </div>
-      <section class="block app-section" aria-labelledby="h-ai-plan">
+            <section class="block app-section" aria-labelledby="h-ai-plan">
         <div class="bh">
           <div>
             <h2 id="h-ai-plan">Plan with AI</h2>
-            <p>This app prepares a prompt; use ChatGPT or another AI to create your plan.</p>
+            <p>Generate a plan with AI.</p>
           </div>
         </div>
         <div class="bb">
+          <ol class="ai-plan-guide" aria-label="How to use Plan with AI">
+            <li>
+              <span class="step-number" aria-hidden="true">1</span>
+              <div><strong>Set your goal</strong>Enter what you want to achieve and choose 1–365 days.</div>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">2</span>
+              <div><strong>Generate your plan</strong>Click Generate with AI, then review or edit the tasks.</div>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">3</span>
+              <div><strong>Add to your plan</strong>Click Add tasks to plan to schedule the reviewed tasks.</div>
+            </li>
+          </ol>
           <div class="ai-plan-fields">
             <div class="ai-plan-field">
               <label for="ai-goal">What do you want to get done?</label>
@@ -1148,24 +1186,15 @@
             </div>
             <div class="ai-plan-field">
               <label for="ai-days">Number of days</label>
-              <input id="ai-days" type="number" min="1" max="365" step="1" value="7"
-                aria-describedby="ai-days-hint">
+              <input id="ai-days" type="number" min="1" max="365" step="1" value="7">
             </div>
-            <button class="tb" id="ai-copy-prompt" type="button">Copy AI prompt</button>
           </div>
-          <p class="hint" id="ai-days-hint">Choose 1–365 days. Your plan starts today.</p>
-          <ol class="ai-plan-steps">
-            <li>Enter your goal and how many days to plan, then click <b>Copy AI prompt</b>.</li>
-            <li>Paste the copied prompt into ChatGPT or another AI and send it.</li>
-            <li>Copy the AI’s full reply and paste it below. Keep the <code>YYYY-MM-DD | task</code> format, one task per line.</li>
-            <li>Click <b>Add tasks to plan</b>. Browse the weeks below; unfinished tasks move to the next day automatically.</li>
-          </ol>
-          <label class="ai-plan-paste-label" for="ai-tasks">Paste the AI’s full reply here</label>
+          <p class="hint">Choose 1–365 days. Your plan starts today.</p>
+          <label class="ai-plan-paste-label" for="ai-tasks">AI plan (generated or pasted)</label>
           <textarea class="ai-plan-paste" id="ai-tasks" rows="7" maxlength="100000"
             placeholder="YYYY-MM-DD | Task (one task per line)"></textarea>
-          <textarea class="ai-plan-paste ai-prompt-fallback" id="ai-prompt" rows="5" readonly hidden
-            aria-label="AI prompt to copy manually"></textarea>
           <div class="ai-plan-actions">
+            <button class="tb" id="ai-generate" type="button">Generate with AI</button>
             <button class="tb" id="ai-import" type="button">Add tasks to plan</button>
             <p class="ai-plan-status" id="ai-plan-status" role="status" aria-live="polite"></p>
           </div>
@@ -1363,6 +1392,8 @@
       var MODE_LABELS = { study: 'Study time', break: 'Break time', longBreak: 'Long break time' };
       var accentColor = '#66b8ff', ringtoneEnabled = true, ringtoneUrl = null;
       var ringtoneAudio = new Audio();
+      var ringtoneContext = null, ringtoneBuffer = null, ringtoneBufferSource = null;
+      var scheduledRingtoneSource = null, scheduledRingtoneEndsAt = null, ringtoneScheduleGeneration = 0;
       ringtoneAudio.preload = 'auto';
       try {
         var savedAccent = localStorage.getItem(ACCENT_KEY);
@@ -1472,6 +1503,7 @@
         if (ringtoneUrl) URL.revokeObjectURL(ringtoneUrl);
         ringtoneUrl = URL.createObjectURL(blob);
         ringtoneAudio.src = ringtoneUrl;
+        if (pomo.endsAt) scheduleRingtone();
       }
       function loadRingtone() {
         openRingtoneDb().then(function (db) {
@@ -1509,6 +1541,60 @@
         } catch (e) {
           $('ringtone-status').textContent = 'Could not play the ringtone in this browser.';
         }
+      }
+      function cancelScheduledRingtone() {
+        ringtoneScheduleGeneration++;
+        if (scheduledRingtoneSource) {
+          scheduledRingtoneSource.onended = null;
+          try { scheduledRingtoneSource.stop() } catch (e) { }
+          scheduledRingtoneSource = null;
+        }
+        scheduledRingtoneEndsAt = null;
+      }
+      function scheduleRingtone() {
+        cancelScheduledRingtone();
+        if (!ringtoneEnabled || !ringtoneAudio.src || !pomo.endsAt || pomo.endsAt <= Date.now()) return;
+
+        var target = pomo.endsAt, generation = ringtoneScheduleGeneration;
+        try {
+          var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextConstructor) return;
+          if (!ringtoneContext) ringtoneContext = new AudioContextConstructor();
+          var resumePromise = ringtoneContext.resume();
+        } catch (e) {
+          return;
+        }
+
+        var sourceUrl = ringtoneAudio.src;
+        var bufferPromise = resumePromise.then(function () {
+          return ringtoneBuffer && ringtoneBufferSource === sourceUrl
+            ? ringtoneBuffer
+            : fetch(sourceUrl).then(function (response) {
+              if (!response.ok) throw new Error('Could not load the ringtone.');
+              return response.arrayBuffer();
+            }).then(function (data) { return ringtoneContext.decodeAudioData(data) });
+        });
+        bufferPromise.then(function (buffer) {
+          if (generation !== ringtoneScheduleGeneration || !ringtoneEnabled || pomo.endsAt !== target) return;
+          ringtoneBuffer = buffer;
+          ringtoneBufferSource = sourceUrl;
+          var source = ringtoneContext.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ringtoneContext.destination);
+          source.onended = function () {
+            if (scheduledRingtoneSource === source) {
+              scheduledRingtoneSource = null;
+              if (pomo.endsAt && pomo.endsAt > Date.now()) scheduleRingtone();
+            }
+          };
+          source.start(ringtoneContext.currentTime + Math.max(0, target - Date.now()) / 1000);
+          scheduledRingtoneSource = source;
+          scheduledRingtoneEndsAt = target;
+        }).catch(function () {
+          if (generation === ringtoneScheduleGeneration) {
+            $('ringtone-status').textContent = 'Could not schedule the ringtone; it will try to play when the timer updates.';
+          }
+        });
       }
       var fDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
       var fShort = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
@@ -1578,6 +1664,9 @@
       }
 
       function finishPomodoro() {
+        var completedEndsAt = pomo.endsAt;
+        var ringtoneWasScheduled = scheduledRingtoneEndsAt === completedEndsAt;
+        if (ringtoneWasScheduled) scheduledRingtoneEndsAt = null;
         var dayKey = keyOf(today());
         pomo.sessionsByDay[dayKey] = (Number(pomo.sessionsByDay[dayKey]) || 0) + 1;
         if (pomo.mode === 'study') {
@@ -1596,7 +1685,8 @@
         pomo.countedStudyMs = 0;
         pomo.endsAt = Date.now() + pomo.durationMs;
         savePomo();
-        playRingtone();
+        if (!ringtoneWasScheduled) playRingtone();
+        if (!scheduledRingtoneSource) scheduleRingtone();
       }
 
       function renderPomodoro() {
@@ -1767,53 +1857,36 @@
       $('addb').onclick = addTask;
       $('inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTask() });
 
-      function buildAiPrompt() {
+      $('ai-generate').onclick = async function () {
         var goal = $('ai-goal').value.trim();
-        if (!goal) {
-          $('ai-plan-status').textContent = 'Describe what you want to get done first.';
-          $('ai-goal').focus();
-          return '';
-        }
-        var numberOfDays = Number($('ai-days').value);
-        if (!Number.isInteger(numberOfDays) || numberOfDays < 1 || numberOfDays > 365) {
-          $('ai-plan-status').textContent = 'Choose a plan length from 1 to 365 days.';
-          $('ai-days').focus();
-          return '';
-        }
-        var start = today(), dates = [];
-        for (var i = 0; i < numberOfDays; i++) {
-          var date = addDays(start, i);
-          dates.push(keyOf(date) + ' (' + fWd.format(date) + ')');
-        }
-        return 'Create a realistic, manageable ' + numberOfDays + '-day task plan for this goal: "' + goal + '".\n'
-          + 'Start on ' + keyOf(start) + '. Plan only these dates:\n' + dates.join('\n') + '\n\n'
-          + 'Give 1 to 3 clear, actionable tasks per date, under 80 characters each. Spread the work sensibly and include lighter days when useful. '
-          + 'Use the same language as the goal. Reply with ONLY lines in this exact format, no headings or markdown:\n'
-          + 'YYYY-MM-DD | task';
-      }
-
-      function showAiPromptFallback(prompt) {
-        $('ai-prompt').value = prompt;
-        $('ai-prompt').hidden = false;
-        $('ai-prompt').focus();
-        $('ai-prompt').select();
-        $('ai-plan-status').textContent = 'Clipboard unavailable. Copy the selected prompt, then paste it into your AI.';
-      }
-
-      $('ai-copy-prompt').onclick = function () {
-        var prompt = buildAiPrompt();
-        if (!prompt) return;
-        if (!navigator.clipboard || !navigator.clipboard.writeText) {
-          showAiPromptFallback(prompt);
-          return;
-        }
+        var n = Number($('ai-days').value);
+        if (!goal) { $('ai-plan-status').textContent = 'Describe what you want to get done first.'; $('ai-goal').focus(); return; }
+        if (!Number.isInteger(n) || n < 1 || n > 365) { $('ai-plan-status').textContent = 'Choose a plan length from 1 to 365 days.'; $('ai-days').focus(); return; }
+        var btn = this, start = today(), lines = [], context = '';
+        btn.disabled = true;
         try {
-          navigator.clipboard.writeText(prompt).then(function () {
-            $('ai-prompt').hidden = true;
-            $('ai-plan-status').textContent = 'Prompt copied. Paste it into any AI, then paste its task list here.';
-          }, function () { showAiPromptFallback(prompt) });
+          for (var offset = 0; offset < n; offset += 14) {
+            var dates = [];
+            for (var i = offset; i < Math.min(n, offset + 14); i++) dates.push(keyOf(addDays(start, i)));
+            $('ai-plan-status').textContent = 'Planning days ' + (offset + 1) + '–' + (offset + dates.length) + ' of ' + n + '…';
+            var res = await fetch('/api/plan', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ goal: goal, dates: dates, totalDays: n, context: context })
+            });
+            var data = await res.json().catch(function () { return {} });
+            if (!res.ok) throw new Error(data.error || 'The AI service is not available right now.');
+            lines = lines.concat(data.lines);
+            context = data.lines.slice(-6).join('\n');
+            $('ai-tasks').value = lines.join('\n');
+          }
+          $('ai-plan-status').textContent = 'Plan ready. Check the tasks below, then click Add tasks to plan.';
         } catch (e) {
-          showAiPromptFallback(prompt);
+          $('ai-plan-status').textContent = (e instanceof TypeError
+            ? 'Could not reach the AI service. If you are testing locally, run netlify dev.'
+            : e.message) + (lines.length ? ' The part that finished is in the box below.' : '');
+        } finally {
+          btn.disabled = false;
         }
       };
 
@@ -1837,25 +1910,15 @@
           var datedTask = /^(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/.exec(text);
           var date = datedTask ? parseKey(datedTask[1]) : addDays(start, index % numberOfDays);
           var taskText = datedTask ? datedTask[2].trim() : text;
-          if (!date || date < start || date > end || !taskText) {
-            skipped++;
-            return;
-          }
+          if (!date || date < start || date > end || !taskText) { skipped++; return; }
           var dateKey = keyOf(date), low = taskText.toLowerCase();
           var duplicate = (plans[planKey(date)] || []).some(function (item) {
             return item.text.toLowerCase() === low;
           }) || (seen[dateKey] || []).indexOf(low) !== -1;
-          if (duplicate) {
-            skipped++;
-            return;
-          }
+          if (duplicate) { skipped++; return; }
           if (!seen[dateKey]) seen[dateKey] = [];
           seen[dateKey].push(low);
-          planItems(date).push({
-            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-            text: taskText,
-            done: false
-          });
+          planItems(date).push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: taskText, done: false });
           added++;
         });
         savePlans();
@@ -1863,10 +1926,7 @@
         wbase = mondayOf(start);
         renderDay();
         $('ai-plan-status').textContent = added + (added === 1 ? ' task added' : ' tasks added')
-          + (skipped ? '; ' + skipped + ' duplicate, invalid, or out-of-range lines skipped.' : '.')
-          + (tasks.some(function (text) { return !/^\d{4}-\d{2}-\d{2}\s*\|/.test(text) }) && added
-            ? ' Unlabeled tasks were spread across the selected dates.'
-            : '');
+          + (skipped ? '; ' + skipped + ' duplicate, invalid, or out-of-range lines skipped.' : '.');
       };
 
       function find(b) { var row = b.closest('[data-id]'); var id = row && row.getAttribute('data-id'); return tasksOf(keyOf(cur)).filter(function (x) { return x.id === id })[0] }
@@ -1933,6 +1993,7 @@
         if (pomo.endsAt) {
           pomo.remainingMs = pomoRemaining();
           pomo.endsAt = null;
+          cancelScheduledRingtone();
           recordStudyTime();
         } else {
           var invalidMode = Object.keys(pomoDurationInputs).filter(function (mode) {
@@ -1955,6 +2016,7 @@
             pomo.countedStudyMs = 0;
           }
           pomo.endsAt = Date.now() + pomo.remainingMs;
+          scheduleRingtone();
         }
         savePomo(); renderPomodoro();
       };
@@ -1980,6 +2042,7 @@
         });
         if (pomo.endsAt) pomo.remainingMs = pomoRemaining();
         pomo.endsAt = null;
+        cancelScheduledRingtone();
         recordStudyTime();
         pomo.durationMs = pomo.durationsMs[pomo.mode];
         pomo.remainingMs = pomo.durationMs;
@@ -2001,6 +2064,8 @@
       });
       $('ringtone-enabled').addEventListener('change', function () {
         ringtoneEnabled = $('ringtone-enabled').checked;
+        if (ringtoneEnabled && pomo.endsAt) scheduleRingtone();
+        else cancelScheduledRingtone();
         try {
           localStorage.setItem(RINGTONE_KEY, ringtoneEnabled ? 'true' : 'false');
           $('ringtone-status').textContent = ringtoneEnabled ? 'Ringtone enabled.' : 'Ringtone muted.';
@@ -2038,6 +2103,7 @@
         });
       });
       $('ringtone-remove').onclick = function () {
+        cancelScheduledRingtone();
         ringtoneAudio.pause();
         ringtoneAudio.removeAttribute('src');
         ringtoneAudio.load();
@@ -2137,3 +2203,4 @@
 </body>
 
 </html>
+
