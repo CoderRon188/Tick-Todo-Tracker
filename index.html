@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Tick – daily to-do tracker</title>
+  <meta name="description"
+    content="Plan tasks across custom date ranges, carry missed tasks forward, track time, review productivity reports, and run a custom Pomodoro timer.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">Tick</div>
+        <nav class="top-nav" aria-label="Main sections">
+          <a href="#tasks-section">Tasks</a>
+          <a href="#report-section">Report</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="app-section" id="tasks-section" aria-labelledby="h-tasks">
+      <div class="section-heading">
+        <div>
+          <h2 id="h-tasks">Tasks</h2>
+          <p>Keep your daily tasks and custom-length plans together</p>
+        </div>
+      </div>
+            <section class="block app-section" aria-labelledby="h-ai-plan">
+        <div class="bh">
+          <div>
+            <h2 id="h-ai-plan">Plan with AI</h2>
+            <p>Generate a plan with AI.</p>
+          </div>
+        </div>
+        <div class="bb">
+          <ol class="ai-plan-guide" aria-label="How to use Plan with AI">
+            <li>
+              <span class="step-number" aria-hidden="true">1</span>
+              <div><strong>Set your goal</strong>Enter what you want to achieve and choose 1–365 days.</div>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">2</span>
+              <div><strong>Generate your plan</strong>Click Generate with AI, then review or edit the tasks.</div>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">3</span>
+              <div><strong>Add to your plan</strong>Click Add tasks to plan to schedule the reviewed tasks.</div>
+            </li>
+          </ol>
+          <div class="ai-plan-fields">
+            <div class="ai-plan-field">
+              <label for="ai-goal">What do you want to get done?</label>
+              <input id="ai-goal" type="text" maxlength="300" placeholder="e.g. Prepare for exams while staying active">
+            </div>
+            <div class="ai-plan-field">
+              <label for="ai-days">Number of days</label>
+              <input id="ai-days" type="number" min="1" max="365" step="1" value="7">
+            </div>
+          </div>
+          <p class="hint">Choose 1–365 days. Your plan starts today.</p>
+          <label class="ai-plan-paste-label" for="ai-tasks">AI plan (generated or pasted)</label>
+          <textarea class="ai-plan-paste" id="ai-tasks" rows="7" maxlength="100000"
+            placeholder="YYYY-MM-DD | Task (one task per line)"></textarea>
+          <div class="ai-plan-actions">
+            <button class="tb" id="ai-generate" type="button">Generate with AI</button>
+            <button class="tb" id="ai-import" type="button">Add tasks to plan</button>
+            <p class="ai-plan-status" id="ai-plan-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+      <div class="tasks-grid">
+        <div class="tasks-column">
+          <section class="block" aria-labelledby="h-list">
+            <div class="bh">
+              <div>
+                <h2 id="h-list">Today’s tasks</h2>
+                <p>Track progress and time in one place</p>
+              </div>
+              <div class="dn">
+                <button class="ib" id="prev" aria-label="Previous day">‹</button>
+                <h1 id="dlabel"></h1>
+                <button class="ib" id="next" aria-label="Next day">›</button>
+                <button class="tb" id="tod">Today</button>
+              </div>
+            </div>
+            <div class="bb">
+              <div class="add">
+                <input id="inp" type="text" maxlength="120" placeholder="e.g. Solve 2 LeetCode problems"
+                  aria-label="New task">
+                <button id="addb">Add task</button>
+              </div>
+              <p class="hint">Press Enter to add quickly.</p>
+              <div id="task-time-summary"></div>
+              <div class="task-table-wrap">
+                <table class="task-sheet" aria-label="Tasks for the selected day">
+                  <thead>
+                    <tr>
+                      <th scope="col">Done</th>
+                      <th scope="col">Task</th>
+                      <th scope="col">Time tracked</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="task-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section class="block" aria-labelledby="h-plan">
+            <div class="bh">
+              <div>
+                <h2 id="h-plan">Planned tasks</h2>
+                <p>Browse by week. Missed tasks move forward automatically.</p>
+              </div>
+              <div class="wn">
+                <button class="ib" id="wprev" aria-label="Previous week">‹</button>
+                <span id="wlabel"></span>
+                <button class="ib" id="wnext" aria-label="Next week">›</button>
+              </div>
+            </div>
+            <div class="bb">
+              <div class="planner-grid" id="planner"></div>
+            </div>
+          </section>
+        </div>
+        <section class="block" aria-labelledby="h-pomo">
+          <div class="bh">
+            <div>
+              <h2 id="h-pomo">Pomodoro</h2>
+              <p>Study, break, and long break timers run in an automatic cycle</p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="pomo-settings">
+              <div class="pomo-setting">
+                <label for="pomo-study-duration">Study time (HH:MM)</label>
+                <input id="pomo-study-duration" type="text" inputmode="text" maxlength="5" placeholder="00:25"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+              <div class="pomo-setting">
+                <label for="pomo-break-duration">Break time (HH:MM)</label>
+                <input id="pomo-break-duration" type="text" inputmode="text" maxlength="5" placeholder="00:05"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+              <div class="pomo-setting">
+                <label for="pomo-long-break-duration">Long break time (HH:MM)</label>
+                <input id="pomo-long-break-duration" type="text" inputmode="text" maxlength="5" placeholder="00:15"
+                  aria-describedby="pomo-hint pomo-error">
+              </div>
+            </div>
+            <div class="pomo-display">
+              <p class="pomo-label" id="pomo-label">Study time · Ready to start</p>
+              <div class="pomo-time" id="pomo-time" role="timer" aria-label="00:00">00:00</div>
+              <p class="pomo-meta" id="pomo-cycle-hint">Long break after every 4 completed study sessions</p>
+            </div>
+            <div class="pomo-stats" aria-label="Today's study totals">
+              <div class="pomo-stat">
+                <small>Study sessions today</small>
+                <b id="pomo-sessions">0</b>
+              </div>
+              <div class="pomo-stat">
+                <small>Study time today</small>
+                <b id="pomo-study-total">0m</b>
+              </div>
+            </div>
+            <div class="pomo-progress" aria-hidden="true"><i id="pomo-progress"></i></div>
+            <div class="pomo-controls">
+              <button class="sm go" id="pomo-toggle">Start Study</button>
+              <button class="sm" id="pomo-reset">Reset</button>
+            </div>
+            <p class="hint" id="pomo-hint">Set each duration as HH:MM, for example 00:25. The next timer starts automatically.</p>
+            <p class="hint" id="pomo-error" role="alert" hidden></p>
+            <div class="pomo-audio">
+              <label class="ringtone-option"><input id="ringtone-enabled" type="checkbox"> Ringtone when a session ends</label>
+              <button class="sm" id="ringtone-test">Test sound</button>
+            </div>
+            <div class="ringtone-upload">
+              <label for="ringtone-file">Upload your ringtone</label>
+              <input id="ringtone-file" type="file" accept="audio/*" aria-describedby="ringtone-status">
+              <button class="sm" id="ringtone-remove" type="button" hidden>Remove ringtone</button>
+            </div>
+            <p class="ringtone-status" id="ringtone-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="app-section" id="report-section" aria-labelledby="h-report">
+      <div class="section-heading">
+        <div>
+          <h2 id="h-report">Report</h2>
+          <p>Daily progress and your week at a glance</p>
+        </div>
+      </div>
+      <div class="report-grid">
+        <section class="block" aria-labelledby="h-comp">
+          <div class="bh">
+            <div>
+              <h2 id="h-comp">Daily report</h2>
+              <p>Progress for <span id="daily-report-date"></span></p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="comp">
+              <div class="ring"><svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="var(--line)" stroke-width="14" />
+                  <circle id="arc" cx="70" cy="70" r="60" fill="none" stroke="var(--g)" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="376.99" stroke-dashoffset="376.99"
+                    style="transition:stroke-dashoffset .5s" />
+                </svg><b id="pct">0%</b></div>
+              <div>
+                <h3 id="ch">No tasks yet</h3>
+                <p id="cp">Add a task to get started.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-week">
+          <div class="bh">
+            <div>
+              <h2 id="h-week">Weekly report</h2>
+              <p>Monday to Sunday summary · <span id="wreport-label"></span></p>
+            </div>
+          </div>
+          <div class="bb">
+            <div class="grid" id="wstats"></div>
+            <div class="bars" id="bars" role="img" aria-label="Completion percentage for each day of the week"></div>
+            <div class="wx">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Done</th>
+                    <th>Completion</th>
+                    <th>Time tracked</th>
+                  </tr>
+                </thead>
+                <tbody id="wbody"></tbody>
+              </table>
+            </div>
+            <div class="act"><button id="copy">Copy report</button><span id="cmsg"></span></div>
+            <pre id="rtxt" hidden></pre>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
+
+
