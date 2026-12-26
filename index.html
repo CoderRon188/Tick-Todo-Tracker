@@ -34,48 +34,45 @@
           <p>Keep your daily tasks and custom-length plans together</p>
         </div>
       </div>
-            <section class="block app-section" aria-labelledby="h-ai-plan">
+      <section class="block app-section" aria-labelledby="h-ai-plan">
         <div class="bh">
           <div>
-                  <h2 id="h-ai-plan">✨ Plan with AI</h2>
-                  <p>Plan smarter. Achieve more.</p>
+            <h2 id="h-ai-plan">✨ Plan with AI</h2>
+            <p>Plan smarter. Achieve more.</p>
           </div>
         </div>
         <div class="bb">
           <ol class="ai-plan-guide" aria-label="How to use Plan with AI">
             <li>
-                    <span class="step-number" aria-hidden="true">1</span>
-                    <span class="step-emoji" aria-hidden="true">🎯</span>
-                    <div><strong>Set your goal</strong>Enter what you want to achieve and choose 1–365 days.</div>
+              <span class="step-number" aria-hidden="true">1</span>
+              <span class="step-emoji" aria-hidden="true">🎯</span>
+              <div><strong>Set your goal</strong>Enter what you want to achieve and choose 1–365 days.</div>
             </li>
             <li>
               <span class="step-number" aria-hidden="true">2</span>
-                    <span class="step-emoji" aria-hidden="true">✨</span>
-                    <div><strong>Generate your plan</strong>Click Generate with AI, then review or edit the tasks.</div>
+              <span class="step-emoji" aria-hidden="true">✨</span>
+              <div><strong>Generate your plan</strong>Click Generate with AI, then review or edit the tasks.</div>
             </li>
             <li>
               <span class="step-number" aria-hidden="true">3</span>
-                    <span class="step-emoji" aria-hidden="true">📅</span>
-                    <div><strong>Add to your plan</strong>Click Add tasks to plan to schedule the reviewed tasks.</div>
+              <span class="step-emoji" aria-hidden="true">📅</span>
+              <div><strong>Add to your plan</strong>Click Add tasks to plan to schedule the reviewed tasks.</div>
             </li>
           </ol>
-          <div class="ai-plan-fields">
-            <div class="ai-plan-field">
-                    <label for="ai-goal">✨ What do you want to get done?</label>
-              <input id="ai-goal" type="text" maxlength="300" placeholder="e.g. Prepare for exams while staying active">
-            </div>
-            <div class="ai-plan-field">
-              <label for="ai-days">Number of days</label>
-              <input id="ai-days" type="number" min="1" max="365" step="1" value="7">
-            </div>
+          <div class="ai-plan-field">
+            <label for="ai-goal">Tell the AI what you want</label>
+            <textarea id="ai-goal" class="ai-plan-paste" rows="3" maxlength="600"
+              placeholder="e.g. I want to learn web dev this year. Make my routine for this week"></textarea>
           </div>
-                <p class="hint">⏱️ Choose 1–365 days. Your plan starts today.</p>
-                <label class="ai-plan-paste-label" for="ai-tasks">✨ AI plan (generated or pasted)</label>
+          <input id="ai-days" type="hidden" value="365">
+          <button id="ai-copy-prompt" type="button" hidden>Copy AI prompt</button>
+          <p class="hint">Mention the period: "for 3 days", "this week", "next week", "this month".</p>
+          <label class="ai-plan-paste-label" for="ai-tasks">✨ AI plan (generated or pasted)</label>
           <textarea class="ai-plan-paste" id="ai-tasks" rows="7" maxlength="100000"
             placeholder="YYYY-MM-DD | Task (one task per line)"></textarea>
           <div class="ai-plan-actions">
-                  <button class="tb ai-generate" id="ai-generate" type="button">✨ Generate with AI</button>
-                  <button class="tb ai-import" id="ai-import" type="button">＋ Add tasks to plan</button>
+            <button class="tb ai-generate" id="ai-generate" type="button">✨ Generate with AI</button>
+            <button class="tb ai-import" id="ai-import" type="button">＋ Add tasks to plan</button>
             <p class="ai-plan-status" id="ai-plan-status" role="status" aria-live="polite"></p>
           </div>
         </div>
@@ -181,10 +178,12 @@
               <button class="sm" id="pomo-skip">Skip</button>
               <button class="sm" id="pomo-reset">Reset</button>
             </div>
-            <p class="hint" id="pomo-hint">Set each duration as HH:MM, for example 00:25. Skip changes sessions without counting a skipped study as completed.</p>
+            <p class="hint" id="pomo-hint">Set each duration as HH:MM, for example 00:25. Skip changes sessions without
+              counting a skipped study as completed.</p>
             <p class="hint" id="pomo-error" role="alert" hidden></p>
             <div class="pomo-audio">
-              <label class="ringtone-option"><input id="ringtone-enabled" type="checkbox"> Ringtone when a session ends</label>
+              <label class="ringtone-option"><input id="ringtone-enabled" type="checkbox"> Ringtone when a session
+                ends</label>
               <button class="sm" id="ringtone-test">Test sound</button>
             </div>
             <div class="ringtone-upload">
@@ -264,5 +263,3 @@
 </body>
 
 </html>
-
-
