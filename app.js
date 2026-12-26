@@ -513,34 +513,33 @@
       $('addb').onclick = addTask;
       $('inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTask() });
 
-      $('ai-generate').onclick = async function () {
+            $('ai-generate').onclick = async function () {
         var goal = $('ai-goal').value.trim();
-        var n = Number($('ai-days').value);
-        if (!goal) { $('ai-plan-status').textContent = 'Describe what you want to get done first.'; $('ai-goal').focus(); return; }
-        if (!Number.isInteger(n) || n < 1 || n > 365) { $('ai-plan-status').textContent = 'Choose a plan length from 1 to 365 days.'; $('ai-days').focus(); return; }
-        var btn = this, start = today(), lines = [], context = '';
+        if (!goal) { $('ai-plan-status').textContent = 'Tell me what you want first.'; $('ai-goal').focus(); return; }
+        var btn = this, lines = [], context = '';
+        async function ask(payload) {
+          var res = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          var data = await res.json().catch(function () { return {} });
+          if (!res.ok) throw new Error(data.error || 'The AI service is not available (status ' + res.status + ').');
+          return data;
+        }
         btn.disabled = true;
         try {
+          $('ai-plan-status').textContent = 'Reading your request…';
+          var info = await ask({ mode: 'understand', goal: goal, today: keyOf(today()) });
+          var start = parseKey(info.start), n = info.days;
           for (var offset = 0; offset < n; offset += 14) {
             var dates = [];
             for (var i = offset; i < Math.min(n, offset + 14); i++) dates.push(keyOf(addDays(start, i)));
             $('ai-plan-status').textContent = 'Planning days ' + (offset + 1) + '–' + (offset + dates.length) + ' of ' + n + '…';
-            var res = await fetch('/api/plan', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ goal: goal, dates: dates, totalDays: n, context: context })
-            });
-            var data = await res.json().catch(function () { return {} });
-            if (!res.ok) throw new Error(data.error || 'The AI service is not available right now.');
+            var data = await ask({ goal: goal, dates: dates, totalDays: n, context: context });
             lines = lines.concat(data.lines);
             context = data.lines.slice(-6).join('\n');
             $('ai-tasks').value = lines.join('\n');
           }
-          $('ai-plan-status').textContent = 'Plan ready. Check the tasks below, then click Add tasks to plan.';
+          $('ai-plan-status').textContent = 'Plan ready: ' + n + ' day(s) from ' + fShort.format(start) + '. Check it, then click Add tasks to plan.';
         } catch (e) {
-          $('ai-plan-status').textContent = (e instanceof TypeError
-            ? 'Could not reach the AI service. If you are testing locally, run netlify dev.'
-            : e.message) + (lines.length ? ' The part that finished is in the box below.' : '');
+          $('ai-plan-status').textContent = e.message + (lines.length ? ' The finished part is in the box.' : '');
         } finally {
           btn.disabled = false;
         }
@@ -886,4 +885,4 @@
 
       renderDay();
     })();
-  
+
