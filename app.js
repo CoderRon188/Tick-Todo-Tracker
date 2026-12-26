@@ -293,6 +293,29 @@
         if (!scheduledRingtoneSource) scheduleRingtone();
       }
 
+      function skipPomodoro() {
+        if (pomo.endsAt && pomo.endsAt <= Date.now()) {
+          finishPomodoro();
+          return;
+        }
+        cancelScheduledRingtone();
+        if (pomo.mode === 'study') {
+          recordStudyTime();
+          pomo.mode = pomo.studiesSinceLongBreak >= 4 ? 'longBreak' : 'break';
+        } else if (pomo.mode === 'longBreak') {
+          pomo.studiesSinceLongBreak = 0;
+          pomo.mode = 'study';
+        } else {
+          pomo.mode = 'study';
+        }
+        pomo.durationMs = pomo.durationsMs[pomo.mode];
+        pomo.remainingMs = pomo.durationMs;
+        pomo.countedStudyMs = 0;
+        pomo.endsAt = Date.now() + pomo.durationMs;
+        savePomo();
+        scheduleRingtone();
+      }
+
       function renderPomodoro() {
         if (pomo.endsAt && pomo.endsAt <= Date.now()) finishPomodoro();
         var remaining = pomoRemaining(), totalSeconds = Math.ceil(remaining / 1000);
@@ -716,6 +739,11 @@
         pomo.remainingMs = pomo.durationMs;
         pomo.countedStudyMs = 0;
         savePomo(); renderPomodoro();
+      };
+
+      $('pomo-skip').onclick = function () {
+        skipPomodoro();
+        renderPomodoro();
       };
 
       $('ringtone-enabled').addEventListener('change', function () {
